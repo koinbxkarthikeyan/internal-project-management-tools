@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import PageHeader from "@/components/layout/PageHeader";
+import PageFinder from "./PageFinder";
+import GreetingBanner from "@/components/layout/GreetingBanner";
 import PageSkeleton from "@/components/layout/PageSkeleton";
 import { useOffFor } from "@/features/work/hooks/useOffDays";
 import FilterBar, { DateRangeFilter, FilterPill } from "@/components/ui/FilterBar";
@@ -123,7 +124,8 @@ export default function PersonalOverviewPage({ tabs }: { /** Shown in the page h
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Overview" description="Your tasks, sprint and hours." actions={tabs} />
+      <GreetingBanner name={user?.name ?? ""} description="Your tasks, sprint and hours." actions={tabs} />
+      <PageFinder />
 
       <FilterBar
         activeCount={[filters.from || filters.to, filters.sprintId, filters.status].filter(Boolean).length}

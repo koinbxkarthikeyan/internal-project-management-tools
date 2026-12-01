@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import PageHeader from "@/components/layout/PageHeader";
+import GreetingBanner from "@/components/layout/GreetingBanner";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import PageFinder from "@/features/overview/components/PageFinder";
 import EmptyState from "@/components/ui/EmptyState";
 import PersonLabel from "@/components/ui/PersonLabel";
 import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
@@ -39,6 +41,7 @@ function Breakdown({ title, rows }: { title: string; rows: { label: string; valu
 }
 
 export default function OverviewPage({ tabs }: { /** Shown in the page header (a Super Admin / Admin switching between Team and Personal). */ tabs?: ReactNode } = {}) {
+  const { user } = useAuth();
   const { items } = useBacklog();
   const upcoming = items
     .filter((i) => i.status !== "Completed")
@@ -47,7 +50,8 @@ export default function OverviewPage({ tabs }: { /** Shown in the page header (a
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Overview" description="A snapshot of backlog health across all sprints." actions={tabs} />
+      <GreetingBanner name={user?.name ?? ""} description="A snapshot of backlog health across all sprints." actions={tabs} />
+      <PageFinder />
       <BacklogSummary items={items} />
 
       <div className="grid gap-4 lg:grid-cols-2">

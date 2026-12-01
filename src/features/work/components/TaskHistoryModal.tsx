@@ -1,5 +1,6 @@
 "use client";
 
+import CloseButton from "@/components/ui/CloseButton";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PersonLabel from "@/components/ui/PersonLabel";
 import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
@@ -320,6 +321,7 @@ export function HistoryDialog({ title, label, onClose, children }: { title: stri
   return (
     <dialog
       ref={ref}
+      aria-labelledby="task-history-title"
       onClose={(e) => e.target === e.currentTarget && onClose()}
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
@@ -341,14 +343,12 @@ export function HistoryDialog({ title, label, onClose, children }: { title: stri
       }`}
     >
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <h2 className="min-w-0 truncate text-sm font-semibold">
+        <h2 id="task-history-title" className="min-w-0 truncate text-sm font-semibold">
           {title}
         </h2>
         <div className="flex shrink-0 items-center gap-1">
           <ExpandToggle expanded={full} onToggle={() => setFull((v) => !v)} />
-          <button type="button" onClick={() => ref.current?.close()} className="rounded-lg px-2 py-1 text-sm text-muted hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent">
-            Close
-          </button>
+          <CloseButton onClick={() => ref.current?.close()} />
         </div>
       </header>
 

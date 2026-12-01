@@ -45,6 +45,7 @@ export default function PasswordStep({ email, onChangeEmail }: PasswordStepProps
 
   return (
     <form
+      aria-label="Sign in with password"
       onSubmit={handleSubmit}
       noValidate
       className="flex flex-col gap-4"

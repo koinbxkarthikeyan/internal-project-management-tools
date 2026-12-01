@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TaskDetailsBody, useOpenKey } from "./TaskPopover";
 import { TaskAssignees } from "@/components/ui/AssigneeStack";
-import { PriorityBadge } from "@/components/ui/Badge";
+import { PriorityBadge, StatusIcon } from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import { TextAreaField } from "@/components/ui/FormControls";
 import { useToast } from "@/components/ui/Toast";
@@ -26,6 +26,8 @@ type Props = {
   caption: string;
   /** May the signed-in person change this task's status (the Lead or an assigned user; the same rule as the task panel)? */
   canMove: (item: BacklogItemData) => boolean;
+  /** Is this task assigned to the signed-in person? Its card gets an accent bar on the left. */
+  assignedToMe: (item: BacklogItemData) => boolean;
   /** Saves the new status (with the reason, for Blocked / On hold). Resolves to whether it was saved. */
   onMove: (item: BacklogItemData, status: Status, reason: string) => Promise<boolean>;
 };
@@ -34,7 +36,7 @@ type Props = {
  * The same tasks as the list, as a board: one column per status, a card per task. A card opens the task like a row does. A card the person may change is dragged to another column to
  * change its status; Blocked and On hold ask why first (the same rule as the task panel). Cards they may not change cannot be picked up.
  */
-export default function MyTaskBoard({ items, onOpen, caption, canMove, onMove }: Props) {
+export default function MyTaskBoard({ items, onOpen, caption, canMove, assignedToMe, onMove }: Props) {
   const toast = useToast();
   const [dragging, setDragging] = useState<BacklogItemData | null>(null);
   const [over, setOver] = useState<Status | null>(null);
@@ -64,6 +66,25 @@ export default function MyTaskBoard({ items, onOpen, caption, canMove, onMove }:
     };
   }, [openId]);
 
+  // The statuses with tasks are open, as many as fit the width the board has (240px each, measured once when it appears, so resizing never folds a column by itself); the empty ones are slim bars at their
+  // place. Opening a bar folds the column that was opened first, so there are never more open than fit: one opens, another folds.
+  const boardRef = useRef<HTMLElement>(null);
+  const [openCols, setOpenCols] = useState<Status[] | null>(null);
+  const capacity = useRef(STATUSES.length);
+  useEffect(() => {
+    const width = boardRef.current?.clientWidth ?? 0;
+    capacity.current = Math.max(1, Math.min(STATUSES.length, Math.floor(width / 240)));
+    // Only the statuses that have tasks start open (as many as fit); the empty ones are slim bars. With no tasks at all, the first status is open.
+    const ranked = STATUSES.filter((st) => items.some((t) => t.status === st));
+    if (ranked.length === 0) ranked.push(STATUSES[0]);
+    setOpenCols(ranked.slice(0, capacity.current));
+    // Measured once, when the board appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const isOpen = (st: Status) => !openCols || openCols.includes(st);
+  const openColumn = (st: Status) => setOpenCols((cur) => (!cur || cur.includes(st) ? cur : [...cur, st].slice(-capacity.current)));
+  const foldColumn = (st: Status) => setOpenCols((cur) => (cur && cur.length > 1 ? cur.filter((x) => x !== st) : cur));
+
   function drop(status: Status) {
     const item = dragging;
     setDragging(null);
@@ -74,18 +95,43 @@ export default function MyTaskBoard({ items, onOpen, caption, canMove, onMove }:
       setReason("");
       return setAsking({ item, status });
     }
+    openColumn(status);
     void onMove(item, status, "");
   }
 
   return (
-    <section aria-label={caption} className="overflow-x-auto pb-1">
+    <section ref={boardRef} aria-label={caption} className="pb-1">
       <div
-        className="grid min-w-[60rem] items-start gap-3 transition-[grid-template-columns] duration-200"
-        style={{ gridTemplateColumns: STATUSES.map((st) => (openCard?.status === st ? "minmax(0,2.6fr)" : "minmax(0,1fr)")).join(" ") }}
+        className="grid items-start gap-3 transition-[grid-template-columns] duration-200"
+        style={{ gridTemplateColumns: STATUSES.map((st) => (!isOpen(st) ? "3rem" : openCard?.status === st ? "minmax(0,2.6fr)" : "minmax(0,1fr)")).join(" ") }}
       >
         {STATUSES.map((status) => {
           const column = items.filter((t) => t.status === status);
           const target = !!dragging && over === status && dragging.status !== status;
+          if (!isOpen(status)) {
+            return (
+              <button
+                key={status}
+                type="button"
+                onClick={() => column.length > 0 && openColumn(status)}
+                onDragOver={(e) => {
+                  if (!dragging) return;
+                  e.preventDefault();
+                  setOver(status);
+                }}
+                onDragLeave={() => setOver((o) => (o === status ? null : o))}
+                onDrop={(e) => (e.preventDefault(), drop(status))}
+                aria-label={column.length > 0 ? `Open ${statusLabel(status)} (${column.length})` : `${statusLabel(status)} (0)`}
+                aria-disabled={column.length === 0}
+                title={column.length > 0 ? `Open ${statusLabel(status)}` : `${statusLabel(status)}: no tasks`}
+                className={`flex min-h-64 w-full flex-col items-center gap-3 rounded-2xl border px-1 py-3 text-muted transition-colors focus-visible:outline-2 focus-visible:outline-accent ${column.length > 0 ? "hover:bg-hover hover:text-foreground" : "cursor-default"} ${target ? "border-accent bg-accent-soft/60" : "border-border bg-surface"}`}
+              >
+                <span className="rounded-full bg-hover px-2 py-0.5 text-xs font-medium tabular-nums">{column.length}</span>
+                <StatusIcon status={status} />
+                <span className="text-sm font-semibold [writing-mode:vertical-rl]">{statusLabel(status)}</span>
+              </button>
+            );
+          }
           return (
             <div
               key={status}
@@ -100,8 +146,14 @@ export default function MyTaskBoard({ items, onOpen, caption, canMove, onMove }:
               className={`flex min-h-64 min-w-0 flex-col gap-3 rounded-2xl border p-3 transition-colors ${target ? "border-accent bg-accent-soft/60" : "border-border bg-surface"}`}
             >
               <div className="flex items-center gap-2 px-1 pt-0.5">
+                <span className="text-muted"><StatusIcon status={status} /></span>
                 <h3 className="truncate text-sm font-semibold">{statusLabel(status)}</h3>
                 <span className="rounded-full bg-hover px-2 py-0.5 text-xs font-medium tabular-nums text-muted">{column.length}</span>
+                {openCols && openCols.length > 1 && (
+                  <button type="button" onClick={() => foldColumn(status)} aria-label={`Fold ${statusLabel(status)}`} title="Fold" className="ml-auto rounded-md px-1.5 text-muted hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent">
+                    ‹
+                  </button>
+                )}
               </div>
               {column.length === 0 ? (
                 <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border py-4">
@@ -123,7 +175,7 @@ export default function MyTaskBoard({ items, onOpen, caption, canMove, onMove }:
                           }}
                           onDragEnd={() => (setDragging(null), setOver(null))}
                           title={movable && openId !== item.id ? "Drag to another column to change its status" : undefined}
-                          className={`flex flex-col gap-1.5 rounded-xl border p-3 text-left transition-[border-color,box-shadow,opacity] duration-150 hover:shadow-sm w-full ${TINT[item.priority] ?? "border-border bg-surface hover:border-accent/50"} ${movable ? "cursor-grab active:cursor-grabbing" : ""} ${dragging?.id === item.id ? "opacity-40" : ""}`}
+                          className={`flex flex-col gap-1.5 rounded-xl border p-3 text-left transition-[border-color,box-shadow,opacity] duration-150 hover:shadow-sm w-full ${TINT[item.priority] ?? "border-border bg-surface hover:border-accent/50"} ${assignedToMe(item) ? "border-l-4 border-l-accent" : ""} ${movable ? "cursor-grab active:cursor-grabbing" : ""} ${dragging?.id === item.id ? "opacity-40" : ""}`}
                         >
                           <span className="flex items-start justify-between gap-2">
                             <span className="flex min-w-0 items-start gap-1.5">
@@ -175,6 +227,7 @@ export default function MyTaskBoard({ items, onOpen, caption, canMove, onMove }:
           compact
           onSubmit={async () => {
             if (!reason.trim()) return false;
+            openColumn(asking.status);
             const saved = await onMove(asking.item, asking.status, reason.trim());
             return saved ? undefined : false;
           }}

@@ -153,7 +153,7 @@ export default function NotificationBell() {
         aria-expanded={open}
         className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <BellIcon />
+        <BellIcon className="bell-shake" />
         {unread > 0 && (
           <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold tabular-nums text-white" aria-hidden="true">
             {unread > 99 ? "99+" : unread}

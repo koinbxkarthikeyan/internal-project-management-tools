@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import PageHeader from "@/components/layout/PageHeader";
 import PageSkeleton from "@/components/layout/PageSkeleton";
 import { useTabKeys } from "@/hooks/useTabKeys";
+import { useMinWidth } from "@/hooks/useMinWidth";
 import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
 import { DisabledTip } from "@/components/ui/DisabledTip";
 import EmptyState from "@/components/ui/EmptyState";
@@ -18,8 +19,11 @@ import { useMyTasksStore } from "@/stores/myTasksStore";
 import type { BacklogItemData } from "@/types/backlog";
 import ViewTaskDrawer from "./ViewTaskDrawer";
 import MyTaskBoard from "./MyTaskBoard";
-import TaskPopover from "./TaskPopover";
+import { TaskDetailsBody, useOpenKey } from "./TaskPopover";
 import { ChevronRightIcon, ListIcon } from "@/components/ui/icons";
+import FilterBar, { FilterPill } from "@/components/ui/FilterBar";
+import BacklogSearch from "@/features/backlog/components/BacklogSearch";
+import { PRIORITIES, STATUS_OPTIONS } from "@/constants/backlog-options";
 import { sprintLabel, statusLabel } from "@/constants/backlog-options";
 
 const head = "px-4 py-2.5 text-left";
@@ -45,11 +49,23 @@ export default function MyTaskPage() {
   const toast = useToast();
   const taskParam = useSearchParams().get("task");
   const [tab, setTab] = useQueryState<Tab>("tab", ["mine", "lead", "unassigned"], "mine");
-  // The task whose details popup is open, and the arrow it hangs from (one at a time).
-  const [pop, setPop] = useState<{ item: BacklogItemData; anchor: HTMLElement } | null>(null);
-  // The popup hangs from the whole row / card (so it opens below the task, not over it), not from the small arrow.
-  const showDetails = (item: BacklogItemData, arrow: HTMLElement) => setPop((cur) => (cur?.item.id === item.id ? null : { item, anchor: arrow.closest<HTMLElement>("tr[data-task]") ?? arrow }));
-  const [view, setView] = useQueryState<"list" | "board">("view", ["list", "board"], "list");
+  // The task whose details are open: they unfold in a full-width row under the task (one at a time).
+  const [pop, setPop] = useState<BacklogItemData | null>(null);
+  useOpenKey(pop ? () => setOpen(pop) : null);
+  useEffect(() => {
+    if (!pop) return;
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open]") || document.querySelector('[data-details] [aria-expanded="true"]')) return;
+      setPop(null);
+    };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [pop]);
+  const showDetails = (item: BacklogItemData) => setPop((cur) => (cur?.id === item.id ? null : item));
+  const [savedView, setView] = useQueryState<"list" | "board">("view", ["list", "board"], "list");
+  // The Board needs room: below 768px the List / Board switch is hidden and the list is always shown (a saved or linked ?view=board shows the list too).
+  const roomForBoard = useMinWidth(768);
+  const view = roomForBoard ? savedView : "list";
 
   // The three lists come from `GET /items/mine` (lead, assigned, unassigned). Each task is shown as its newest copy from the shared
   // list, so a saved change shows at once; a task in several lists appears once in each.
@@ -94,11 +110,28 @@ export default function MyTaskPage() {
   const emptyTab = (id: Tab) => lists[id].length === 0;
   const activeTab: Tab = !emptyTab(tab) ? tab : (TABS.find((t) => !emptyTab(t.id))?.id ?? "mine");
   useTabKeys(TABS.map((t) => ({ id: t.id, disabled: emptyTab(t.id) })), (id) => setTab(id as Tab));
-  const shown = lists[activeTab];
+  const tabList = lists[activeTab];
+  // Search (task ID or title) and the Status, Priority and Assignee pills narrow the open tab's tasks; the tab counts above stay as they are.
+  const [q, setQ] = useState("");
+  const [fStatus, setFStatus] = useState("");
+  const [fPriority, setFPriority] = useState("");
+  const [fAssignee, setFAssignee] = useState("");
+  const namesOf = (t: BacklogItemData) => (t.assignees ?? "").split(",").map((n) => n.trim()).filter(Boolean);
+  const assigneeOptions = [...new Set(tabList.flatMap(namesOf))].sort((a, b) => a.localeCompare(b));
+  const query = q.trim().toLowerCase();
+  const shown = tabList.filter(
+    (t) => (!query || t.id.toLowerCase().includes(query) || t.title.toLowerCase().includes(query)) && (view === "board" || !fStatus || t.status === fStatus) && (!fPriority || t.priority === fPriority) && (!fAssignee || namesOf(t).includes(fAssignee)),
+  );
+  const filterCount = [view === "board" ? "" : fStatus, fPriority, fAssignee].filter(Boolean).length + (query ? 1 : 0);
+  const clearFilters = () => (setQ(""), setFStatus(""), setFPriority(""), setFAssignee(""));
+  // A task assigned to me gets the accent bar on its board card.
+  const assignedToMe = (t: BacklogItemData) => !!user && ((t.assigneeIds ?? []).map(String).includes(String(user.id)) || namesOf(t).some((n) => n.toLowerCase() === user.name.toLowerCase()));
   // Every task here is in the running sprint, so a task in my own lists can be moved by me, whether I lead it or am only one of its assigned users (the list's own "read only" flag is not used for these).
   const canMove = (t: BacklogItemData) => {
     if (!user) return false;
     if (activeTab === "mine" || activeTab === "lead") return true;
+    // Tasks nobody has taken yet can be dragged too (the server still decides whether the change is accepted, and its message is shown if not).
+    if (activeTab === "unassigned") return !t.readOnly;
     if (t.readOnly) return false;
     const lead = t.canLeadEdit ?? (!!t.lead && t.lead.toLowerCase() === user.name.toLowerCase());
     const assigned = (t.assigneeIds ?? []).map(String).includes(String(user.id)) || (t.assignees ?? "").split(",").some((n) => n.trim().toLowerCase() === user.name.toLowerCase());
@@ -116,7 +149,7 @@ export default function MyTaskPage() {
     if (e.target !== e.currentTarget) return; // a key on the arrow inside the row is the arrow's, not the row's
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      setOpen(item);
+      showDetails(item);
     }
   }
 
@@ -141,10 +174,10 @@ export default function MyTaskPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="My Task"
-        description={`${shown.length} ${shown.length === 1 ? "task" : "tasks"} ${copy.noun}. Click one to see its details.`}
+        description={`${tabList.length} ${tabList.length === 1 ? "task" : "tasks"} ${copy.noun}. Click one to see its details.`}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-      <div role="tablist" aria-label="Task lists" className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-border bg-surface p-1">
+      <div role="tablist" aria-label="Task lists" className="flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((t) => {
           const active = activeTab === t.id;
           const disabled = emptyTab(t.id);
@@ -156,7 +189,7 @@ export default function MyTaskPage() {
               aria-selected={active}
               disabled={disabled}
               onClick={() => setTab(t.id)}
-              className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+              className={`flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs transition-colors sm:gap-2 sm:px-4 sm:py-2 sm:text-sm focus-visible:outline-2 focus-visible:outline-accent ${
                 active ? "bg-accent-soft font-medium text-accent" : disabled ? "cursor-not-allowed text-muted opacity-50" : "text-muted hover:bg-hover hover:text-foreground"
               }`}
             >
@@ -167,7 +200,7 @@ export default function MyTaskPage() {
           );
         })}
       </div>
-      <div role="group" aria-label="View" className="flex gap-1 rounded-xl border border-border bg-surface p-1">
+      <div role="group" aria-label="View" className={`${roomForBoard ? "flex" : "hidden"} gap-1 rounded-xl border border-border bg-surface p-1`}>
         {([["list", "List"], ["board", "Board"]] as const).map(([id, label]) => (
           <button
             key={id}
@@ -184,12 +217,24 @@ export default function MyTaskPage() {
         ))}
       </div>
       </div>
+      <FilterBar
+        search={<BacklogSearch value={q} onChange={setQ} placeholder="Search task ID or title…" ariaLabel="Search tasks" />}
+        activeCount={filterCount}
+        onClear={clearFilters}
+        count={filterCount > 0 ? { shown: shown.length, total: tabList.length } : undefined}
+        label="Search and filter tasks"
+      >
+        {view !== "board" && <FilterPill label="Status" value={fStatus} onChange={setFStatus} options={STATUS_OPTIONS} />}
+        <FilterPill label="Priority" value={fPriority} onChange={setFPriority} options={PRIORITIES.filter((p) => p !== "Not set")} />
+        <FilterPill label="Assignee" value={fAssignee} onChange={setFAssignee} options={assigneeOptions} />
+      </FilterBar>
       {shown.length > 0 && view === "board" ? (
         <MyTaskBoard
           items={shown}
           onOpen={(item) => setOpen(item)}
           caption={copy.caption}
           canMove={canMove}
+          assignedToMe={assignedToMe}
           onMove={async (item, status, reason) => {
             const saved = await leadUpdateItem(item.id, { status, comment: reason });
             if (saved) toast.show(`${item.title} moved to ${statusLabel(status)}`);
@@ -199,7 +244,7 @@ export default function MyTaskPage() {
       ) : (
       <section className="overflow-hidden rounded-2xl border border-border bg-surface">
         {shown.length === 0 ? (
-          <EmptyState title={copy.title} description={copy.description} />
+          <EmptyState title={tabList.length > 0 ? "No tasks match" : copy.title} description={tabList.length > 0 ? "Change or clear the search and filters." : copy.description} />
         ) : (
           <div className="rt-box"><div className="table-scroll" style={{ "--row-h": "3.1rem" } as React.CSSProperties}>
             <table className="rt w-full min-w-[48rem] text-sm">
@@ -222,23 +267,29 @@ export default function MyTaskPage() {
                   <tr
                     data-task={item.id}
                     tabIndex={0}
-                    onClick={() => setOpen(item)}
+                    onClick={() => showDetails(item)}
                     onKeyDown={(e) => handleKeyDown(e, item)}
-                    aria-label={`View ${item.title}`}
+                    aria-expanded={pop?.id === item.id}
+                    aria-label={`Details of ${item.title}`}
                     className="cursor-pointer transition-colors duration-150 hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <td data-primary className="max-w-xs px-4 py-2 font-medium">
                       <span className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={(e) => (e.stopPropagation(), showDetails(item, e.currentTarget))}
-                          aria-expanded={pop?.item.id === item.id}
-                          aria-label={`${pop?.item.id === item.id ? "Hide" : "Show"} details of ${item.title}`}
-                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border bg-background/70 text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+                          onClick={(e) => (e.stopPropagation(), showDetails(item))}
+                          aria-expanded={pop?.id === item.id}
+                          aria-label={`${pop?.id === item.id ? "Hide" : "Show"} details of ${item.title}`}
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-background/70 text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
                         >
-                          <ChevronRightIcon width={12} height={12} className={`transition-transform duration-150 ${pop?.item.id === item.id ? "-rotate-90" : ""}`} />
+                          <ChevronRightIcon width={12} height={12} className={`transition-transform duration-150 ${pop?.id === item.id ? "-rotate-90" : ""}`} />
                         </button>
                         <span className="truncate">{item.title}</span>
+                      </span>
+                    </td>
+                    <td data-card-only data-label="ID" className="font-mono text-muted">
+                      <span>
+                        {item.id}
                       </span>
                     </td>
                     <td data-label="Type" className="whitespace-nowrap px-4 py-2 text-muted"><TypeLabel type={item.type} /></td>
@@ -252,13 +303,30 @@ export default function MyTaskPage() {
                     <td data-label="Assignee" className="px-4 py-2">
                       <TaskAssignees passive item={item} size={24} />
                     </td>
-                    <td data-label="Expected ETA" className="whitespace-nowrap px-4 py-2 text-muted">
+                    <td data-label="Expected ETA (Estimated Time of Arrival)" className="whitespace-nowrap px-4 py-2 text-muted">
                       {item.deadline ? <time dateTime={item.deadline}>{formatDeadline(item.deadline)}</time> : "–"}
                     </td>
-                    <td data-label="Developer ETA" className="whitespace-nowrap px-4 py-2 text-muted">
+                    <td data-label="Developer ETA (Estimated Time of Arrival)" className="whitespace-nowrap px-4 py-2 text-muted">
                       {item.leadDeadline ? <time dateTime={item.leadDeadline}>{formatDeadline(item.leadDeadline)}</time> : "–"}
                     </td>
+                    <td data-card-only data-label="Lead" className="text-muted">{item.lead || "–"}</td>
+                    <td data-card-only data-label="Owner" className="text-muted">{item.owner || "–"}</td>
                   </tr>
+                  {pop?.id === item.id && (
+                    <tr data-details-row className="bg-background/40">
+                      <td colSpan={8} data-details className="px-4 py-3">
+                        <div className="flex flex-col gap-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="font-mono text-xs text-muted">{item.id}</p>
+                            <button type="button" onClick={() => setOpen(item)} className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">
+                              Open full details <kbd className="hidden rounded border border-border px-1 font-sans text-[10px] font-normal text-muted sm:inline">Ctrl F</kbd>
+                            </button>
+                          </div>
+                          <TaskDetailsBody item={item} />
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                   </Fragment>
                 ))}
               </tbody>
@@ -268,7 +336,6 @@ export default function MyTaskPage() {
         )}
       </section>
       )}
-      {pop && <TaskPopover key={pop.item.id} item={pop.item} anchor={pop.anchor} onClose={() => setPop(null)} onOpen={() => (setPop(null), setOpen(pop.item))} />}
       {open && <ViewTaskDrawer noExpand key={open.id} item={shared.find((i) => i.id === open.id) ?? open} onClose={() => setOpen(null)} />}
     </div>
   );

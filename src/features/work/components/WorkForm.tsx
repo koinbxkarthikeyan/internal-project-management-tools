@@ -5,7 +5,7 @@ import { DisabledTip } from "@/components/ui/DisabledTip";
 import { TextAreaField, TextField } from "@/components/ui/FormControls";
 import { useToast } from "@/components/ui/Toast";
 import { checkRequiredFields, clearFilled } from "@/lib/formValidation";
-import { CloseIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { FOCUS_HOURS_PER_DAY, HOUR_PRESETS, isPseudoPod } from "@/constants/work";
 import type { BacklogItemData, Sprint } from "@/types/backlog";
 import type { Pod, WorkEntry, WorkEntryInput, WorkKind } from "@/types/work";
@@ -157,7 +157,7 @@ export default function WorkForm({ sprint, pod, tasks, person, editing, today, c
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} onInput={(e) => clearFilled(e.currentTarget)} className="flex flex-col gap-4">
+    <form noValidate aria-label="Log work" onSubmit={handleSubmit} onInput={(e) => clearFilled(e.currentTarget)} className="flex flex-col gap-4">
       {otherWork ? (
         <TextField
           label="Work details"
@@ -290,8 +290,9 @@ export default function WorkForm({ sprint, pod, tasks, person, editing, today, c
         <button
           type="submit"
           disabled={saving || closed || unchanged || missing.length > 0}
-          className="h-11 w-full shrink-0 rounded-xl btn-brand px-4 text-sm font-semibold  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto sm:flex-1"
+          className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl btn-brand px-4 text-sm font-semibold  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:w-auto sm:flex-1"
         >
+          {!saving && <CheckIcon width={14} height={14} />}
           {saving ? "Saving…" : editing ? "Save changes" : "Add to my sprint"}
         </button>
         </DisabledTip>
@@ -299,8 +300,9 @@ export default function WorkForm({ sprint, pod, tasks, person, editing, today, c
           <button
             type="button"
             onClick={onCancelEdit}
-            className="h-11 shrink-0 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"
           >
+            <CloseIcon width={14} height={14} />
             Cancel
           </button>
         )}

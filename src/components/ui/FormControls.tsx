@@ -4,6 +4,7 @@ import { DisabledTip } from "./DisabledTip";
 import DayField from "./DayField";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AlertCircleIcon, EditIcon, TrashIcon } from "./icons";
+import { ChevronDownIcon } from "@/components/ui/icons";
 
 // Shared look of every text input, dropdown and textarea; its hover / focus / invalid states live in `.field` (styles/globals.css).
 export const controlClass = "field w-full px-3 text-sm placeholder:text-muted";
@@ -115,7 +116,7 @@ export function SearchableSelect({ label, ariaLabel, inputClassName = "h-10", hi
   // Opens the list below the field, or above it when there is little room below (so it is never cut off by the form).
   const show = () => {
     const rect = wrapRef.current?.getBoundingClientRect();
-    if (rect) setUp(window.innerHeight - rect.bottom < 280 && rect.top > window.innerHeight - rect.bottom);
+    if (rect) setUp(window.innerHeight - rect.bottom < 340 && rect.top > window.innerHeight - rect.bottom);
     setOpen(true);
   };
   const [query, setQuery] = useState("");
@@ -209,20 +210,7 @@ export function SearchableSelect({ label, ariaLabel, inputClassName = "h-10", hi
             className={`${controlClass} ${inputClassName} pr-8 disabled:cursor-not-allowed disabled:opacity-70`}
           />
           {!hideArrow && (
-          <svg
-            viewBox="0 0 20 20"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-transform duration-150 ${open ? "rotate-180" : ""}`}
-          >
-            <path d="m5 8 5 5 5-5" />
-          </svg>
+          <ChevronDownIcon width={14} height={14} className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
           )}
         </span>
         </DisabledTip>
@@ -239,7 +227,7 @@ export function SearchableSelect({ label, ariaLabel, inputClassName = "h-10", hi
             // Floating: placed under the field (or above it when there is little room below), in window coordinates.
             const r = wrapRef.current?.getBoundingClientRect();
             if (!r) return;
-            const above = window.innerHeight - r.bottom < 240 && r.top > window.innerHeight - r.bottom;
+            const above = window.innerHeight - r.bottom < 300 && r.top > window.innerHeight - r.bottom;
             el.style.left = `${r.left}px`;
             el.style.width = `${r.width}px`;
             el.style.top = above ? "auto" : `${r.bottom + 4}px`;
@@ -247,7 +235,7 @@ export function SearchableSelect({ label, ariaLabel, inputClassName = "h-10", hi
           }}
           className={`anim-menu-in flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-menu ${floating ? "fixed z-[60]" : `absolute inset-x-0 z-20 ${up ? "bottom-full mb-1" : "top-full mt-1"}`}`}
         >
-          <ul id={listId} role="listbox" aria-label={label ?? ariaLabel} className="max-h-48 min-h-0 flex-1 overflow-y-auto p-1">
+          <ul id={listId} role="listbox" aria-label={label ?? ariaLabel} className="max-h-72 min-h-0 flex-1 overflow-y-auto p-1">
           {rows.length === 0 && <li className="px-3 py-2 text-sm text-muted">No matches.</li>}
           {rows.map((c, i) => (
             <li key={`${c.group ?? ""}:${c.value}`} role="option" aria-selected={c.value === value}>
@@ -495,13 +483,11 @@ export function ComboField({ label, value, onChange, suggestions, placeholder, r
             }}
             className={`${controlClass} h-10 pr-8`}
           />
-          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-transform duration-150 ${open ? "rotate-180" : ""}`}>
-            <path d="m5 8 5 5 5-5" />
-          </svg>
+          <ChevronDownIcon width={14} height={14} className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
         </span>
       </Field>
       {open && (matches.length > 0 || isNew) && (
-        <ul id={listId} role="listbox" aria-label={label} className="anim-menu-in absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-menu">
+        <ul id={listId} role="listbox" aria-label={label} className="anim-menu-in absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-border bg-surface p-1 shadow-menu">
           {matches.map((o, i) => (
             <li key={o} role="option" aria-selected={o.toLowerCase() === q} className="flex items-center gap-1">
               <button

@@ -10,6 +10,7 @@ import NotificationTicker from "@/features/notifications/components/Notification
 import NotificationFeed from "@/features/notifications/components/NotificationFeed";
 import QuickCreateShortcuts from "@/features/backlog/components/QuickCreateShortcuts";
 import TypeToSearch from "@/features/backlog/components/TypeToSearch";
+import RecentPageTracker from "@/features/overview/components/RecentPageTracker";
 import SprintNotifications from "@/features/backlog/components/SprintNotifications";
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
@@ -26,6 +27,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
       <TypeToSearch />
       <SprintNotifications />
       <LeaveLoader />
+      <RecentPageTracker />
       <NotificationFeed />
       <main className="sb-main min-w-0 px-4 pb-6 pt-16 sm:px-6 lg:pl-80 lg:pr-8 lg:pt-4">
         <NotificationTicker />

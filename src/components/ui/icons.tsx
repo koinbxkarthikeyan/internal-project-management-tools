@@ -88,8 +88,8 @@ export const SettingsIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const PlusIcon = (p: IconProps) => (
-  <Icon {...p}>
+export const PlusIcon = ({ className, ...p }: IconProps) => (
+  <Icon {...p} className={`plus-spin${className ? ` ${className}` : ""}`}>
     <path d="M12 5v14M5 12h14" />
   </Icon>
 );
@@ -236,5 +236,71 @@ export const SendIcon = (p: IconProps) => (
 export const FilterIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z" />
+  </Icon>
+);
+
+// Navigation icons that give each sidebar page its own meaning (so no two pages share an icon).
+const CLIPBOARD = (
+  <>
+    <rect x="8" y="2" width="8" height="4" rx="1" />
+    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  </>
+);
+/** Backlog items: a clipboard with a list. */
+export const ClipboardListIcon = (p: IconProps) => (
+  <Icon {...p}>
+    {CLIPBOARD}
+    <path d="M12 11h4M12 16h4M8 11h.01M8 16h.01" />
+  </Icon>
+);
+/** Your Logged Work: a clipboard with a tick (the work you recorded). */
+export const ClipboardCheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    {CLIPBOARD}
+    <path d="m9 14 2 2 4-4" />
+  </Icon>
+);
+/** My Task: a checklist. */
+export const ListChecksIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8" />
+  </Icon>
+);
+/** Owners & sprints: a person with a gear (who owns what). */
+export const UserCogIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="9" cy="7" r="4" />
+    <path d="M3 21v-2a4 4 0 0 1 4-4h3" />
+    <circle cx="18" cy="17" r="2.5" />
+    <path d="M18 12.5v1.5M18 20v1.5M13.5 17H15M21 17h1.5" />
+  </Icon>
+);
+
+/** The arrow on dropdown fields and account/expand buttons (rotate it with a class for the open state). */
+export const ChevronDownIcon = (p: IconProps) => (
+  <Icon strokeWidth={2} {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Icon>
+);
+
+/** Search fields (the page finder, the backlog search). */
+export const SearchIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Icon>
+);
+
+/** Pin (pinned pages). */
+export const StarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+  </Icon>
+);
+
+export const BookOpenIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+    <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
   </Icon>
 );

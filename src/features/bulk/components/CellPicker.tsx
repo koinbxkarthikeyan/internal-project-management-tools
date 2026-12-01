@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronDownIcon } from "@/components/ui/icons";
 
 export type PickOption = { value: string; label: string; hint?: string };
 
@@ -166,20 +167,7 @@ export default function CellPicker({ options, selected, display, multi = false, 
             {display || emptyLabel}
           </span>
         </button>
-        <svg
-          viewBox="0 0 20 20"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-        >
-          <path d="m5 8 5 5 5-5" />
-        </svg>
+        <ChevronDownIcon width={14} height={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
       </span>
       <div
         ref={panel}

@@ -114,7 +114,7 @@ export function signOut() {
 export const PASSWORD_CHANGED_NOTICE = "Password changed successfully. Please log in with your new password.";
 
 /** What the login screen shows once after a password change: a message, and the email that was just signed in (never a token). */
-export type LoginHandoff = { notice: string; email: string; withPassword: boolean };
+export type LoginHandoff = { notice: string; email: string; withPassword: boolean; /** After the new sign-in (never before it), open the Guide. */ guide: true };
 let handoff: LoginHandoff | null = null;
 
 /** Read by the login screen (it can mount more than once while signing out); it lives in memory, so a reload drops it, and a completed sign-in clears it. */
@@ -127,6 +127,6 @@ export const peekLoginHandoff = (): LoginHandoff | null => handoff;
  */
 export function signOutAfterPasswordChange() {
   const user = sessionStore.read()?.user;
-  handoff = user ? { notice: PASSWORD_CHANGED_NOTICE, email: user.email, withPassword: user.role === "Super Admin" || user.role === "Admin" } : { notice: PASSWORD_CHANGED_NOTICE, email: "", withPassword: false };
+  handoff = user ? { notice: PASSWORD_CHANGED_NOTICE, email: user.email, withPassword: user.role === "Super Admin" || user.role === "Admin", guide: true } : { notice: PASSWORD_CHANGED_NOTICE, email: "", withPassword: false, guide: true };
   signOut();
 }

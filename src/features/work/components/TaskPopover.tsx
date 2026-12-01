@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatDeadline } from "@/features/backlog/utils";
+import CloseButton from "@/components/ui/CloseButton";
+import { useMinWidth } from "@/hooks/useMinWidth";
 import { useItemDetailStore } from "@/stores/itemDetailStore";
 import type { BacklogItemData } from "@/types/backlog";
 import TaskQuickEdit from "./TaskQuickEdit";
@@ -70,9 +72,12 @@ export function TaskDetailsBody({ item, compact = false }: { item: BacklogItemDa
 export default function TaskPopover({ item, anchor, onClose, onOpen }: { item: BacklogItemData; anchor: HTMLElement; onClose: () => void; onOpen: () => void }) {
   useOpenKey(onOpen);
   const box = useRef<HTMLDivElement>(null);
+  // On a phone (under 640px) the details are a sheet from the bottom of the screen, not a popup beside the task (which would cover the header or run off the screen).
+  const sheet = !useMinWidth(640);
   const [at, setAt] = useState<{ left: number; top: number; max: number } | null>(null);
   // Under the task (or above it when there is no room below), kept inside the window; it re-places itself when its content grows.
   useLayoutEffect(() => {
+    if (sheet) return;
     const place = () => {
       if (!anchor.isConnected) return onClose(); // the row / card it hung from is gone (another tab or view)
       const r = anchor.getBoundingClientRect();
@@ -89,7 +94,7 @@ export default function TaskPopover({ item, anchor, onClose, onOpen }: { item: B
     if (box.current) ro.observe(box.current);
     window.addEventListener("resize", place);
     return () => (ro.disconnect(), window.removeEventListener("resize", place));
-  }, [anchor, onClose]);
+  }, [anchor, onClose, sheet]);
 
   useEffect(() => {
     const away = (e: PointerEvent) => {
@@ -110,6 +115,35 @@ export default function TaskPopover({ item, anchor, onClose, onOpen }: { item: B
     };
   }, [anchor, onClose]);
 
+  const head = (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="break-words text-sm font-semibold">{item.title}</p>
+        <p className="font-mono text-xs text-muted">{item.id}</p>
+      </div>
+      <button type="button" onClick={onOpen} className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">
+        Open full details <kbd className="hidden rounded border border-border px-1 font-sans text-[10px] font-normal text-muted sm:inline">Ctrl F</kbd>
+      </button>
+    </div>
+  );
+
+  if (sheet) {
+    return createPortal(
+      <>
+        <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/40" />
+        <div ref={box} role="dialog" aria-modal="true" aria-label={`Details of ${item.title}`} className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col gap-3 overflow-y-auto rounded-t-2xl border border-b-0 border-border bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-menu">
+          <div className="mx-auto h-1 w-10 shrink-0 rounded-full bg-border" aria-hidden="true" />
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">{head}</div>
+            <CloseButton onClick={onClose} className="-mr-1 -mt-1" />
+          </div>
+          <TaskDetailsBody item={item} />
+        </div>
+      </>,
+      document.body,
+    );
+  }
+
   return createPortal(
     <div
       ref={box}
@@ -118,15 +152,7 @@ export default function TaskPopover({ item, anchor, onClose, onOpen }: { item: B
       style={{ left: at?.left ?? 0, top: at?.top ?? 0, maxHeight: at?.max, width: Math.min(WIDTH, typeof window === "undefined" ? WIDTH : window.innerWidth - 16), visibility: at ? "visible" : "hidden" }}
       className="fixed z-50 flex flex-col gap-3 overflow-y-auto rounded-xl border border-border bg-surface p-4 shadow-menu"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="break-words text-sm font-semibold">{item.title}</p>
-          <p className="font-mono text-xs text-muted">{item.id}</p>
-        </div>
-        <button type="button" onClick={onOpen} className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">
-          Open full details <kbd className="rounded border border-border px-1 font-sans text-[10px] font-normal text-muted">Ctrl F</kbd>
-        </button>
-      </div>
+      {head}
       <TaskDetailsBody item={item} />
     </div>,
     document.body,

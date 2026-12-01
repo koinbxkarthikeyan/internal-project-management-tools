@@ -3,6 +3,8 @@
 import { markKeyOpened } from "../nestedDock";
 import { DisabledTip } from "@/components/ui/DisabledTip";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { UploadIcon } from "@/components/ui/icons";
+import { useItemDetailStore } from "@/stores/itemDetailStore";
 import PageHeader from "@/components/layout/PageHeader";
 import { useQueryState } from "@/hooks/useQueryState";
 import { useToast } from "@/components/ui/Toast";
@@ -37,7 +39,7 @@ const SEARCH_RESERVED = ["s", "b", "1", "2", "3"];
 const PARKED = "pointer-events-none absolute -left-[99999px] top-0 w-full opacity-0";
 
 export default function SprintPlanPage() {
-  const { status, items: allItems, hiddenItems, updateItem, sprints, deleteSprint, updateSprint, activeSprint, closeSprint, startSprint } = useBacklog();
+  const { status, items: allItems, hiddenItems, allPods, updateItem, sprints, deleteSprint, updateSprint, activeSprint, closeSprint, startSprint } = useBacklog();
   const [creatingSprint, setCreatingSprint] = useState(false);
   const [deletingSprint, setDeletingSprint] = useState<Sprint | null>(null);
   const [editingSprint, setEditingSprint] = useState<Sprint | null>(null);
@@ -115,6 +117,19 @@ export default function SprintPlanPage() {
     }
     return startSprint(sp.name);
   };
+  const [downloading, setDownloading] = useState(false);
+  const downloadSprint = async (sp: Sprint, list: BacklogItemData[] = allItems.filter((t) => t.sprint === sp.name)) => {
+    setDownloading(true);
+    try {
+      const { downloadSprintExcel } = await import("../exportSprintExcel");
+      const { incomplete } = await downloadSprintExcel({ sprint: sp, items: list, pods: allPods, load: (id) => useItemDetailStore.getState().get(id) });
+      if (incomplete) toast.show(`${incomplete} ${incomplete === 1 ? "task" : "tasks"} couldn't be read in full: the file has what the list shows for ${incomplete === 1 ? "it" : "them"}.`, "warning");
+    } catch {
+      toast.show("The Excel file couldn't be made. Try again.", "danger");
+    } finally {
+      setDownloading(false);
+    }
+  };
   const sprintHeader = (sp: Sprint) => (
     <SprintHeaderTitle
             sprint={sp}
@@ -172,9 +187,24 @@ export default function SprintPlanPage() {
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           {sprintHeader(sp)}
-          <span className="rounded-full bg-hover px-2 py-0.5 text-xs tabular-nums text-muted">
-            {items.length} {items.length === 1 ? "item" : "items"}
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            {/* This sprint's tasks, in full, as an Excel file. */}
+            {(
+              <button
+                type="button"
+                onClick={() => void downloadSprint(sp)}
+                disabled={downloading || listed.length === 0}
+                aria-label={`Download ${sp.name} as Excel`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <UploadIcon width={14} height={14} className="rotate-180" />
+                {downloading ? "Preparing…" : "Download Excel"}
+              </button>
+            )}
+            <span className="rounded-full bg-hover px-2 py-0.5 text-xs tabular-nums text-muted">
+              {items.length} {items.length === 1 ? "item" : "items"}
+            </span>
+          </div>
         </div>
         {/* PODs are hidden here (nothing is removed): tasks are listed straight from the sprint they were created in. */}
         {items.length === 0 ? (
@@ -468,6 +498,18 @@ export default function SprintPlanPage() {
                     </button>
                     {open && (
                       <div className="anim-expand border-t border-border">
+                        <div className="flex justify-end px-4 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => void downloadSprint(sp, items)}
+                            disabled={downloading || items.length === 0}
+                            aria-label={`Download ${sp.name} as Excel`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+                          >
+                            <UploadIcon width={14} height={14} className="rotate-180" />
+                            {downloading ? "Preparing…" : "Download Excel"}
+                          </button>
+                        </div>
                         {items.length === 0 ? (
                           <p className="px-4 py-2 text-xs text-muted">No tasks in this sprint.</p>
                         ) : (

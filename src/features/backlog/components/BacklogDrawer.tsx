@@ -1,10 +1,11 @@
 "use client";
 
 import { visibleControl } from "@/lib/formValidation";
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useId, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DisabledTip } from "@/components/ui/DisabledTip";
-import { AlertCircleIcon, EditIcon, EyeIcon, ListIcon, PlusIcon } from "@/components/ui/icons";
+import { AlertCircleIcon, CheckIcon, ChevronLeftIcon, CloseIcon, EditIcon, EyeIcon, ListIcon, PlusIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
+import CloseButton from "@/components/ui/CloseButton";
 import ExpandToggle from "@/components/ui/ExpandToggle";
 import { NESTED_WIDTH, NearTriggerContext, openedByKey, placeNear, useContentCentre, useNearButton, useNestedDock } from "../nestedDock";
 import { checkRequiredFields, clearFilled } from "@/lib/formValidation";
@@ -72,6 +73,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
   const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
   const drag = useRef<{ dx: number; dy: number; w: number; h: number } | null>(null);
   // Creating, editing, viewing or confirming: said beside the title (worked out from the title when it is plain text).
+  const headingId = useId();
   const mode = modeProp ?? (viewOnly ? "View" : danger ? "Confirm" : typeof heading === "string" ? (/^(create|add|plan|new)\b/i.test(heading) ? "Create" : /^(edit|rename)\b/i.test(heading) ? "Edit" : undefined) : undefined);
   const toast = useToast();
 
@@ -143,6 +145,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
   const form = (
     <form
       noValidate
+      aria-labelledby={headingId}
       onSubmit={handleSubmit}
       // A field that was marked missing loses its red mark once it has a value.
       onInput={(e) => clearFilled(e.currentTarget)}
@@ -164,7 +167,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <div className="min-w-0 text-base font-semibold leading-snug">{heading}</div>
+            <div id={headingId} className="min-w-0 text-base font-semibold leading-snug">{heading}</div>
             {mode && <span className="shrink-0 rounded-full bg-hover px-2 py-0.5 text-[11px] font-medium text-muted">{mode}</span>}
           </div>
           {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
@@ -172,13 +175,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
         {!inline && (
           <div className="flex items-center gap-1">
             {!noExpand && <ExpandToggle expanded={expanded} onToggle={() => setExpanded((v) => !v)} className={compact ? "hidden" : "hidden sm:flex"} />}
-            <button
-              type="button"
-              onClick={requestClose}
-              className="rounded-lg px-2 py-1 text-sm text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              Close
-            </button>
+            <CloseButton onClick={requestClose} />
           </div>
         )}
       </header>
@@ -195,13 +192,16 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
         <div data-drawer-body className={`flex flex-1 flex-col ${compact ? "gap-3 px-5 py-4" : "gap-4 px-6 py-5"} ${inline ? "" : "overflow-y-auto"}`}>{children}</div>
       )}
 
+      {/* A details-only panel has just the × in its header; the footer is for Back, Cancel and the save button. */}
+      {(inline || !viewOnly) && (
       <footer className={`flex justify-end gap-2 border-t border-border py-3 ${compact ? "px-5" : "px-6"}`}>
         <button
           type="button"
           onClick={inline ? onClose : requestClose}
           className="btn btn-secondary"
         >
-          {inline ? "Back" : viewOnly ? "Close" : "Cancel"}
+          {inline ? <ChevronLeftIcon width={14} height={14} /> : <CloseIcon width={14} height={14} />}
+          {inline ? "Back" : "Cancel"}
         </button>
         {!viewOnly && (
           <DisabledTip reason={!saving && !canSubmit && "No changes to save."} className="inline-block">
@@ -211,11 +211,13 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
               className={`btn ${danger ? "btn-danger" : "btn-brand"}`}
               aria-busy={saving}
             >
+              {!saving && !danger && <CheckIcon width={14} height={14} />}
               {saving ? "Saving…" : submitLabel}
             </button>
           </DisabledTip>
         )}
       </footer>
+      )}
     </form>
   );
 
@@ -247,7 +249,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
         e.stopPropagation();
         setExpanded(true);
       }}
-      aria-label="Backlog item"
+      aria-labelledby={headingId}
       style={screenCentre && !pos ? { left: "50%", top: "50%", right: "auto", bottom: "auto", margin: 0, translate: "-50% -50%" } : pos ? { left: pos.left, top: pos.top, width: pos.width, right: "auto", bottom: "auto", margin: 0, translate: "none", height: "fit-content" } : dock ? { left: dock.left, top: dock.top, right: "auto", bottom: "auto", margin: 0, translate: "0 -50%", width: NESTED_WIDTH, maxHeight: dock.height } : near ? { left: near.left, top: nearTop ?? near.buttonBottom + 8, right: "auto", bottom: "auto", margin: 0, translate: "none", height: "fit-content" } : centre ? { left: centre, right: "auto", top: "10dvh", bottom: "auto", margin: 0, translate: "-50% 0" } : undefined}
       className={dock ? `nested-panel nested-center fixed h-fit overflow-hidden rounded-2xl border border-border bg-surface p-0 text-foreground shadow-modal backdrop:bg-transparent` : `fixed border border-border bg-surface p-0 text-foreground shadow-modal backdrop:bg-black/50 ${!compact && expanded ? "compact-modal inset-0 m-0 h-dvh max-h-dvh w-screen max-w-none overflow-hidden rounded-none border-0" : side && !compact ? `drawer inset-y-0 right-0 m-0 ml-auto h-dvh max-h-dvh w-full rounded-none border-y-0 border-r-0 max-w-6xl` : `compact-modal inset-0 m-auto overflow-hidden rounded-2xl ${compact ? `inset-y-auto bottom-[4dvh] top-0 h-fit max-h-[calc(96dvh-2rem)] ${narrow ? "w-[min(28rem,calc(100vw-2rem))]" : "w-[min(36rem,calc(100vw-2rem))]"}` : `h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] ${aside ? "max-w-5xl" : "max-w-3xl"}`}`}`}
     >

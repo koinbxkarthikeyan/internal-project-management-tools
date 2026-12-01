@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import {
   CheckCircleIcon,
-  ListIcon,
+  ClipboardListIcon,
   OverviewIcon,
   SettingsIcon,
   SprintIcon,
   UploadIcon,
+  UserCogIcon,
   UsersIcon,
 } from "@/components/ui/icons";
 import { DisabledTip } from "@/components/ui/DisabledTip";
@@ -23,10 +24,10 @@ type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
 const BACKLOG_ICONS: Record<BacklogNavId, IconType> = {
   overview: OverviewIcon,
-  "all-items": ListIcon,
+  "all-items": ClipboardListIcon,
   "sprint-plan": SprintIcon,
   completed: CheckCircleIcon,
-  "owners-sprints": UsersIcon,
+  "owners-sprints": UserCogIcon,
 };
 
 const WORKSPACE_ICONS: Record<string, IconType> = {
@@ -78,7 +79,7 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-2">
       <div className="sb-group">
-        <p id="sidebar-backlog-nav" className="sb-label mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
+        <p id="sidebar-backlog-nav" className="sb-label font-display mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
           Backlog
         </p>
         <ul aria-labelledby="sidebar-backlog-nav" className="flex flex-col gap-1">
@@ -130,7 +131,7 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
       {/* Only Users is listed here (Admins only); Dashboard, Projects and Settings keep their pages but have no menu item. */}
       {workspaceItems.length > 0 && (
       <div className="sb-group">
-        <p className="sb-label mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
+        <p className="sb-label font-display mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
           Workspace
         </p>
         <ul className="flex flex-col gap-1">

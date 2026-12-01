@@ -10,7 +10,7 @@ import { refreshUsers } from "@/lib/auth/userStore";
 import { getMe } from "@/services/authApi";
 import { useAuth } from "../hooks/useAuth";
 
-const isWorkPath = (pathname: string) => [OVERVIEW_HREF, WORK_HREF, MY_TASK_HREF, "/settings"].some((href) => pathname === href || pathname.startsWith(`${href}/`));
+const isWorkPath = (pathname: string) => [OVERVIEW_HREF, WORK_HREF, MY_TASK_HREF, "/guide", "/settings"].some((href) => pathname === href || pathname.startsWith(`${href}/`));
 
 /**
  * Keeps the whole app behind the login:

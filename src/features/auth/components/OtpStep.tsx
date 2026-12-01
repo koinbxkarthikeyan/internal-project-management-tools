@@ -74,7 +74,7 @@ export default function OtpStep({ email, initialDemoCode, initialResendAt, onCha
   }
 
   return (
-    <form onSubmit={handleVerify} className="flex flex-col gap-4">
+    <form aria-label="Verify code" onSubmit={handleVerify} className="flex flex-col gap-4">
       <p className="text-sm text-muted">
         We sent a {OTP_LENGTH}-digit code to <strong className="break-all font-semibold text-foreground">{email}</strong>.
       </p>

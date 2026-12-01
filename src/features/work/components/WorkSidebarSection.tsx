@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import RailTip from "@/components/ui/RailTip";
-import { CheckCircleIcon, ClockIcon, ListIcon, OverviewIcon, UsersIcon } from "@/components/ui/icons";
+import { ClipboardCheckIcon, ClockIcon, ListChecksIcon, OverviewIcon, UsersIcon } from "@/components/ui/icons";
 import { MY_TASK_HREF, OVERVIEW_HREF, WORK_HREF, WORK_LOGGED_HREF, WORK_TEAM_HREF } from "@/constants/work";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
@@ -19,7 +19,7 @@ export default function WorkSidebarSection() {
 
   return (
     <section aria-labelledby="sidebar-work-heading" className="sb-section rounded-xl border border-border bg-background/60 p-2">
-      <h2 id="sidebar-work-heading" className="sb-label text-base font-semibold">
+      <h2 id="sidebar-work-heading" className="sb-label font-display text-base font-semibold">
         {isAdmin ? "Work & Team" : "My Work"}
       </h2>
       <p className="sb-label mt-1 text-xs leading-relaxed text-muted">{isAdmin ? "Log your hours and follow the team's work." : "Log your hours against the sprint."}</p>
@@ -30,8 +30,8 @@ export default function WorkSidebarSection() {
           { href: WORK_HREF, label: "Log Work Sprint", Icon: ClockIcon },
           // Everyone's PODs and work: only for a Super Admin and an enabled Admin.
           ...(isAdmin ? [{ href: WORK_TEAM_HREF, label: "Team Work Details", Icon: UsersIcon }] : []),
-          { href: WORK_LOGGED_HREF, label: "Your Logged Work", Icon: CheckCircleIcon },
-          { href: MY_TASK_HREF, label: "My Task", Icon: ListIcon },
+          { href: WORK_LOGGED_HREF, label: "Your Logged Work", Icon: ClipboardCheckIcon },
+          { href: MY_TASK_HREF, label: "My Task", Icon: ListChecksIcon },
         ].map(({ href, label, Icon }) => {
           const active = on(href);
           return (

@@ -50,6 +50,7 @@ export default function TeamsPanel({ users }: { users: readonly AppUser[] }) {
       </summary>
       <div className="flex flex-col gap-3 border-t border-border p-4">
         <form
+          aria-label="Add team"
           onSubmit={(e) => (e.preventDefault(), add())}
           className="flex flex-wrap items-start gap-2"
         >

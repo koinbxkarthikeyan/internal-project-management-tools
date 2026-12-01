@@ -8,6 +8,7 @@ import UserFormDrawer from "@/features/users/components/UserFormDrawer";
 import { useUsers } from "@/features/users/hooks/useUsers";
 import { refreshUsers } from "@/lib/auth/userStore";
 import { useUsersStore } from "@/stores/usersStore";
+import { ChevronDownIcon } from "@/components/ui/icons";
 
 type AssigneeFieldProps = {
   /** Names separated by commas. */
@@ -45,7 +46,7 @@ export default function AssigneeField({ value, onChange, placeholder }: Assignee
   // Opens below the field, or above it when there is little room below.
   const show = () => {
     const rect = wrapRef.current?.getBoundingClientRect();
-    if (rect) setUp(window.innerHeight - rect.bottom < 280 && rect.top > window.innerHeight - rect.bottom);
+    if (rect) setUp(window.innerHeight - rect.bottom < 340 && rect.top > window.innerHeight - rect.bottom);
     if (usersStatus !== "ready") void refreshUsers(); // a failed or unfinished read is tried again when the list is opened
     setOpen(true);
   };
@@ -102,14 +103,12 @@ export default function AssigneeField({ value, onChange, placeholder }: Assignee
           className={`${controlClass} h-10 pr-8`}
         />
         {/* The same arrow as the other dropdown fields (Owner, Lead): this one is a list to pick from too. */}
-        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none absolute bottom-[13px] right-3 text-muted">
-          <path d="m5 8 5 5 5-5" />
-        </svg>
+        <ChevronDownIcon width={14} height={14} className="pointer-events-none absolute bottom-[13px] right-3 text-muted" />
       </Field>
       {open && (
         // Only the names scroll; "+ Add New Team Member" stays fixed at the bottom.
         <div ref={(el) => void (el && requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" })))} className={`anim-fade-up absolute inset-x-0 z-10 flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-menu ${up ? "bottom-full mb-1" : "top-full mt-1"}`}>
-          <ul id={listId} role="listbox" aria-label="Registered users" className="max-h-48 min-h-0 flex-1 overflow-y-auto p-1">
+          <ul id={listId} role="listbox" aria-label="Registered users" className="max-h-72 min-h-0 flex-1 overflow-y-auto p-1">
           {matches.length === 0 && (
             <li className="px-3 py-2 text-sm text-muted">
               {users.length > 0 ? "No matching users." : usersStatus === "loading" ? "Loading users…" : usersStatus === "error" ? "Couldn't load the users. Close and reopen this list to try again." : "No registered users."}

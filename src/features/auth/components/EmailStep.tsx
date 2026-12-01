@@ -49,6 +49,7 @@ export default function EmailStep({ initialEmail = "", onSent, onDenied }: Email
 
   return (
     <form
+      aria-label="Sign in with email"
       onSubmit={handleSubmit}
       noValidate
       className="flex flex-col gap-4"

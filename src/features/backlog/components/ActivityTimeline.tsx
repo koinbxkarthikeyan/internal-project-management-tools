@@ -34,16 +34,17 @@ export function ActivityList({ entries, className = "", compact = false, latestB
   const rows = newestFirst(entries);
   if (rows.length === 0) return <p className="mt-1 text-sm text-muted">No activity recorded.</p>;
   return (
-    <ul className={`mt-1 divide-y divide-border rounded-xl border border-border text-sm ${compact ? "max-h-[9.25rem] overflow-y-auto" : ""} ${className}`}>
+    <ul className={`mt-1 divide-y divide-border rounded-xl border border-border text-[13px] leading-snug overflow-y-auto ${compact ? "max-h-[7.5rem]" : "max-h-48"} ${className}`}>
       {rows.map((entry, i) => {
         const a = i === 0 && !entry.by && latestBy && isTheLastUpdate(entry, updatedAt) ? { ...entry, by: latestBy } : entry;
         return (
-        <li key={i} className={`flex justify-between gap-3 px-3 ${compact ? "py-1.5" : "py-2"}`}>
+        <li key={i} className="flex items-baseline justify-between gap-3 px-3 py-1">
+          {/* One line each: what changed, then who did it (the line wraps only when the panel is narrow). */}
           <span className="min-w-0 break-words">
             {a.text}
-            {a.by && <span className="block text-xs text-muted">by {a.by}</span>}
+            {a.by && <span className="text-xs text-muted"> · {a.by}</span>}
           </span>
-          <span className="shrink-0 text-xs text-muted">{formatActivityTime(a)}</span>
+          <span className="shrink-0 text-[11px] tabular-nums text-muted">{formatActivityTime(a)}</span>
         </li>
         );
       })}

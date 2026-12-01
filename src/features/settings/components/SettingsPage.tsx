@@ -3,7 +3,7 @@
 import { DisabledTip } from "@/components/ui/DisabledTip";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import PageHeader from "@/components/layout/PageHeader";
+import GreetingBanner from "@/components/layout/GreetingBanner";
 import { Field, TextField, controlClass } from "@/components/ui/FormControls";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { useToast } from "@/components/ui/Toast";
@@ -16,7 +16,9 @@ import { sessionStore } from "@/lib/auth/sessionStore";
 import { refreshUsers } from "@/lib/auth/userStore";
 import { changePassword } from "@/services/authApi";
 import { updateUser } from "@/services/userService";
+import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { FieldError } from "@/components/ui/FieldError";
+import ThemeChoice from "./ThemeChoice";
 import PasswordChangeNotice from "./PasswordChangeNotice";
 
 const NEEDS_NEW = `Enter your new password (at least ${MIN_PASSWORD_LENGTH} characters) first.`;
@@ -24,11 +26,11 @@ const NEEDS_CURRENT = `Enter your current password (at least ${MIN_PASSWORD_LENG
 const SAME_AS_CURRENT = "New password must be different from the current password.";
 const INITIAL_REUSED = "Choose a password different from the initial password.";
 const MISMATCH = "New password and confirm password do not match.";
-const card = "flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5";
+const card = "flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4";
 const cancelClass =
-  "rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const submitClass =
-  "btn-brand rounded-xl px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "btn-brand inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const Problem = ({ text }: { text: string }) =>
   text ? (
@@ -132,36 +134,66 @@ export default function SettingsPage() {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <PageHeader title="Settings" description="Manage your profile and keep your account secure." />
+      <GreetingBanner prompt={false} name={user.name} description="Manage your profile and keep your account secure." />
 
       {forced && !noticeDone && <PasswordChangeNotice onContinue={() => setNoticeDone(true)} />}
 
-      {/* Who is signed in: a summary strip across the whole width. */}
-      <section aria-label="Account" className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg font-semibold text-accent" aria-hidden="true">
-          {initialsOf || "?"}
-        </span>
-        <div className="min-w-0 flex-1 basis-56">
-          <p className="truncate text-lg font-semibold">{user.name}</p>
-          <p className="truncate text-sm text-muted">{user.email}</p>
+      {/* Settings layout: who is signed in and the appearance on the left, the two forms on the right (stacked on a narrow screen). */}
+      <div className="grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <div className="flex flex-col gap-5">
+      <section aria-label="Account" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-base font-semibold text-accent" aria-hidden="true">
+            {initialsOf || "?"}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-base font-semibold">{user.name}</p>
+            <p className="truncate text-sm text-muted">{user.email}</p>
+          </div>
         </div>
-        <ul className="flex flex-wrap gap-2 text-xs">
-          <li className="rounded-full border border-border px-3 py-1 text-muted">{user.role}</li>
-          {user.team && <li className="rounded-full border border-border px-3 py-1 text-muted">{user.team}</li>}
+        <ul className="flex flex-wrap gap-1.5 text-xs">
+          <li className="rounded-full border border-border px-2.5 py-0.5 text-muted">{user.role}</li>
+          {user.team && <li className="rounded-full border border-border px-2.5 py-0.5 text-muted">{user.team}</li>}
           {/* "Enabled" is the normal state and is not shown here; only a Disabled account is flagged. */}
           {user.status !== "Enabled" && (
-            <li className="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-600 dark:bg-slate-500/20 dark:text-slate-300">{user.status}</li>
+            <li className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600 dark:bg-slate-500/20 dark:text-slate-300">{user.status}</li>
           )}
         </ul>
+        {/* Hidden only while the account is being forced to change its password (Settings is limited to that then). */}
+        {!forced && (
+          <div className="border-t border-border pt-4">
+            <ThemeChoice stacked />
+          </div>
+        )}
       </section>
+      <section aria-label="Keyboard shortcuts" className="rounded-2xl border border-border bg-surface p-4">
+        <h2 className="text-sm font-semibold">Keyboard shortcuts</h2>
+        <ul className="mt-3 flex flex-col gap-2 text-sm">
+          {[
+            ["Search for a page (Overview)", "Ctrl K"],
+            ["Create backlog", "B"],
+            ["Show all shortcuts", "?"],
+          ].map(([what, keys]) => (
+            <li key={what} className="flex items-center justify-between gap-3">
+              <span className="text-muted">{what}</span>
+              <span className="flex gap-1">
+                {keys.split(" ").map((k) => (
+                  <kbd key={k} className="rounded border border-border bg-background/60 px-1.5 py-0.5 text-[11px]">{k}</kbd>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      </div>
 
-      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+      <div className="flex flex-col gap-5">
         <form onSubmit={saveName} noValidate className={card} aria-label="Profile">
           <header>
             <h2 className="text-sm font-semibold">Profile</h2>
             <p className="mt-0.5 text-sm text-muted">Your name, and the email you sign in with (read-only).</p>
           </header>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField label="Name" required value={name} onChange={(v) => (setName(v), setNameError(""))} />
             <Field label="Email">
               <input value={user.email} readOnly disabled aria-readonly="true" className={`${controlClass} h-10 disabled:opacity-60`} />
@@ -169,7 +201,7 @@ export default function SettingsPage() {
           </div>
           <p className="-mt-2 text-xs text-muted">Your email can&apos;t be changed.</p>
           <Problem text={nameError} />
-          <footer className="mt-auto flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
             <DisabledTip reason={!savingName && !nameChanged && "No changes to make."} className="inline-block">
             <button
               type="button"
@@ -177,11 +209,13 @@ export default function SettingsPage() {
               disabled={savingName || !nameChanged}
               className={cancelClass}
             >
+              <CloseIcon width={14} height={14} />
               Cancel
             </button>
             </DisabledTip>
             <DisabledTip reason={!savingName && !nameChanged && "No changes to save."} className="inline-block">
             <button type="submit" disabled={savingName || !nameChanged} className={submitClass}>
+              {!savingName && <CheckIcon width={14} height={14} />}
               {savingName ? "Saving…" : "Save changes"}
             </button>
             </DisabledTip>
@@ -209,7 +243,7 @@ export default function SettingsPage() {
               }
             }}
           />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <PasswordField label="New password" required invalid={sameAsCurrent || isInitial || (!!next && !enough(next))} aria-describedby={sameAsCurrent ? "password-same" : isInitial ? "password-initial" : undefined} disabled={!unlocked} disabledReason={NEEDS_CURRENT} value={next} onChange={(v) => {
               setNext(v);
               setPasswordError("");
@@ -239,7 +273,7 @@ export default function SettingsPage() {
             </FieldError>
           )}
           <Problem text={passwordError} />
-          <footer className="mt-auto flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+          <footer className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
             <DisabledTip reason={!savingPassword && !(current || next || confirm) && "Nothing to clear."} className="inline-block">
             <button
               type="button"
@@ -247,16 +281,19 @@ export default function SettingsPage() {
               disabled={savingPassword || !(current || next || confirm)}
               className={cancelClass}
             >
+              <CloseIcon width={14} height={14} />
               Clear
             </button>
             </DisabledTip>
             <DisabledTip reason={!savingPassword && !passwordReady && (sameAsCurrent ? SAME_AS_CURRENT : isInitial ? INITIAL_REUSED : tooShort ? TOO_SHORT : mismatch ? MISMATCH : "Fill in the current, new and confirm password fields to continue.")} className="inline-block">
             <button type="submit" disabled={savingPassword || !passwordReady} className={submitClass}>
+              {!savingPassword && <CheckIcon width={14} height={14} />}
               {savingPassword ? "Saving…" : "Change password"}
             </button>
             </DisabledTip>
           </footer>
         </form>
+      </div>
       </div>
     </div>
   );

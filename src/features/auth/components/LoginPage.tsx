@@ -38,15 +38,17 @@ export default function LoginPage() {
       router.replace(ACCOUNT_DISABLED_PATH);
       return;
     }
-    if (restricted && !settingsOnly) {
+    // After a password change, the fresh sign-in with the new password opens the Guide (a Disabled person still goes to Settings only).
+    const toGuide = !!handoff?.guide && !settingsOnly;
+    if (restricted && !settingsOnly && !toGuide) {
       try {
         sessionStorage.setItem(AFTER_LOGIN_KEY, "1");
       } catch {
         // without it the person simply lands on the Overview
       }
     }
-    router.replace(settingsOnly ? "/settings" : restricted ? OVERVIEW_HREF : DEFAULT_REDIRECT);
-  }, [status, restricted, settingsOnly, disabledAdmin, router]);
+    router.replace(settingsOnly ? "/settings" : toGuide ? "/guide" : restricted ? OVERVIEW_HREF : DEFAULT_REDIRECT);
+  }, [status, restricted, settingsOnly, disabledAdmin, handoff, router]);
 
   if (status === "loading" || status === "signedIn") {
     return (

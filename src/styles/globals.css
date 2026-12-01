@@ -98,6 +98,7 @@
   --shadow-menu: var(--elev-menu);
   --shadow-modal: var(--elev-modal);
   --font-sans: var(--font-plex-sans);
+  --font-display: var(--font-sora), var(--font-plex-sans);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -106,6 +107,10 @@ body {
   color: var(--foreground);
   font-family: var(--font-plex-sans);
 }
+
+/* Sora is the display face: headings and buttons. :where() keeps specificity at zero, so font-mono or a component's own font still wins. */
+:where(main, dialog, .card) :is(h2, h3) { font-family: var(--font-display); }
+:where(button, .btn, [role="button"]) { font-family: var(--font-display); }
 
 /* ------------------------------------------------------------------ */
 /* Motion system: the timing standards, as tokens (see the table in    */
@@ -612,7 +617,9 @@ input[type="radio"] {
    coming from the cell's `data-label`. The cells themselves (badges, avatars, buttons, handlers) are the ones the table shows, so nothing is rebuilt.
    The header row stays in the page for screen readers only. */
 .rt-box { container-type: inline-size; }
-@container (max-width: 46rem) {
+/* A cell marked `data-card-only` is an extra line (ID, Lead…) that the card shows and the wide table leaves out. */
+:where(table.rt) > tbody > tr > td[data-card-only] { display: none; }
+@container (max-width: 56rem) {
   .rt-box .table-scroll { max-height: none; overflow: visible; }
   table.rt, table.rt > tbody { display: block; width: auto; min-width: 0; }
   table.rt > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -634,6 +641,10 @@ input[type="radio"] {
   }
   table.rt > tbody > tr > [data-actions] { grid-column: 2; grid-row: 1; justify-content: flex-end; align-self: start; }
   table.rt > tbody > tr > [data-primary]::before, table.rt > tbody > tr > [data-actions]::before { content: none; }
+  .rt-hide-card { display: none !important; }
+  table.rt > tbody > tr[data-details-row] { padding: 0.75rem 1rem; }
+  table.rt > tbody > tr > td[data-details] { display: block; text-align: left; padding: 0; }
+  table.rt > tbody > tr > td[data-details]::before { content: none; }
   table.rt > tbody > tr > [data-primary] + :is(td, th):not([data-actions]) { border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.125rem; }
 }
 
@@ -676,3 +687,55 @@ input[type="radio"] {
   dialog.drawer input.field, dialog.drawer select.field { height: 2rem; }
   dialog.compact-modal textarea.field, dialog.drawer textarea.field { height: 3.25rem; min-height: 0; }
 }
+
+/* ---------- Icon hover motions ----------
+   Short (0.2–0.55s), eased, never bouncing; keyboard focus shows the same as hover; no layout shift (the icon moves, the button's box doesn't). The global reduced-motion rule above
+   removes the movement (colour changes stay). Buttons are matched by accessible name (aria-label), so any button named like this has it; the icons below by their class. */
+:is(button, a)[aria-label^="Close" i]:not([aria-label^="Close sprint" i]) > svg,
+button[aria-label^="Send" i] > svg,
+button[aria-label^="Attach" i] > svg,
+button[aria-label^="Download" i] > svg,
+button[aria-label^="Delete" i] > svg,
+button[aria-label^="Remove" i] > svg,
+button[aria-label^="Edit" i] > svg,
+.plus-spin {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+:is(button, a)[aria-label^="Close" i]:not([aria-label^="Close sprint" i]):is(:hover, :focus-visible) > svg { transform: rotate(90deg); color: var(--danger, #dc2626); }
+button[aria-label^="Send" i]:not(:disabled):is(:hover, :focus-visible) > svg { transform: translate(1.5px, -1.5px); }
+button[aria-label^="Attach" i]:is(:hover, :focus-visible) > svg { transform: rotate(-15deg); color: #0d9488; }
+button[aria-label^="Download" i]:is(:hover, :focus-visible) > svg { transform: translateY(1.5px); color: var(--success); }
+:is(button[aria-label^="Delete" i], button[aria-label^="Remove" i]):is(:hover, :focus-visible) > svg { transform: rotate(-8deg); color: #dc2626; }
+button[aria-label^="Edit" i]:is(:hover, :focus-visible) > svg { transform: rotate(-8deg); color: #2563eb; }
+
+/* The + of the Create / Add buttons turns a quarter. */
+:is(button, a):is(:hover, :focus-visible) > .plus-spin { transform: rotate(90deg); }
+
+/* Notification bell: swings from its top and settles (0.55s), and turns amber. Keyboard: taps down 1px twice (0.45s), and turns teal. */
+@keyframes bell-shake {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  45% { transform: rotate(-11deg); }
+  70% { transform: rotate(6deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes key-tap {
+  0%, 100% { transform: translateY(0); }
+  25%, 75% { transform: translateY(1px); }
+  50% { transform: translateY(0); }
+}
+.bell-shake { transform-origin: 50% 0; }
+.key-tap { transform-origin: 50% 50%; }
+button:is(:hover, :focus-visible) > .bell-shake { animation: bell-shake 0.55s ease-out; }
+button:is(:hover, :focus-visible) > .key-tap { animation: key-tap 0.45s ease-in-out; }
+button[aria-label^="Notifications" i]:is(:hover, :focus-visible) { color: #d97706; }
+button[aria-label^="Keyboard shortcuts" i]:is(:hover, :focus-visible) { color: #0d9488; }
+
+/* Sidebar theme button: while hovered / focused its icons give a short side-to-side shake (0.45s), like the bell, on top of the sun / moon cross-fade. */
+@keyframes theme-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-14deg); }
+  55% { transform: rotate(10deg); }
+  80% { transform: rotate(-5deg); }
+}
+button.sb-theme:is(:hover, :focus-visible) > .theme-shake { animation: theme-shake 0.45s ease-in-out; }
