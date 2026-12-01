@@ -34,6 +34,14 @@ export function clearFilled(form: HTMLFormElement) {
   });
 }
 
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+/** How much of the form's required fields have a value, from 0 to 1 (1 when there are none): the Save button's green follows it, so it is fully green once every required field is filled. */
+export function formProgress(form: HTMLFormElement): number {
+  const required = [...form.querySelectorAll<Control>("input[required], select[required], textarea[required]")].filter((el) => !el.disabled && el.type !== "hidden");
+  return required.length === 0 ? 1 : required.filter((el) => !isEmpty(el)).length / required.length;
+}
+
 /**
  * Checks every required field of a form. If some are empty it marks them red, shows a message naming them, moves focus to the
  * first one and returns false (the form must then stay open). Optional fields are never checked. The browser's own bubble is

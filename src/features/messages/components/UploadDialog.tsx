@@ -131,7 +131,7 @@ export default function UploadDialog({
           )}
           <div className="flex flex-col gap-1">
             <label htmlFor="upload-comment" className="text-xs font-medium text-muted">Comment (optional)</label>
-            <div className="flex flex-col rounded-xl border border-border bg-background transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_15%,transparent)]">
+            <div className="flex flex-col rounded-xl border border-border bg-background transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_1px_var(--accent)]">
               <FormatToolbar onEdit={edit} className="border-b border-border">
                 <span className="ml-auto pr-1 text-[11px] tabular-nums text-muted">{comment.length}/{CHAT_LIMITS.textChars}</span>
               </FormatToolbar>
@@ -172,7 +172,7 @@ export default function UploadDialog({
         </button>
         <div className="flex items-center gap-2">
           {error && <span role="alert" className="mr-1 max-w-[16rem] truncate text-xs text-danger" title={error}>{error}</span>}
-          <button type="button" onClick={onCancel} disabled={busy} className="btn btn-secondary">Cancel</button>
+          <button type="button" onClick={onCancel} disabled={busy} className="btn btn-secondary"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
           <button type="button" onClick={onShare} disabled={busy} aria-busy={busy} className="btn btn-brand">{busy ? "Uploading…" : failed ? "Retry" : "Share"}</button>
         </div>
       </footer>

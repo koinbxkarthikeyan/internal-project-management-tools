@@ -15,7 +15,7 @@ export default function GettingStarted() {
   const { items, hiddenItems, ownerRecords, sprints } = useBacklog();
   const users = useUsers();
   const steps = [
-    { done: ownerRecords.some((o) => o.id !== "unassigned"), title: "Add an owner", text: "Owners are the people or groups tasks are filed under.", href: "/owners-sprints", cta: "Owners & sprints" },
+    { done: ownerRecords.some((o) => o.id !== "unassigned"), title: "Add an owner", text: "Owners are the people or groups tasks are filed under.", href: "/owners-sprints", cta: "Owners" },
     { done: sprints.some((s) => s.name !== "Unplanned"), title: "Plan a sprint", text: "A sprint runs for two weeks; tasks are planned into it.", href: "/sprint-plan", cta: "Sprint plan" },
     { done: items.length + hiddenItems.length > 0, title: "Create the first backlog task", text: "Give it an owner, a type and a sprint.", href: "/all-items", cta: "Backlog items" },
     { done: users.length > 1, title: "Add your team", text: "Everyone signs in with the email and password you give them.", href: "/users", cta: "Team Members" },

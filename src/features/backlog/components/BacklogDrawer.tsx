@@ -4,11 +4,11 @@ import ModalClose from "@/components/ui/ModalClose";
 import { visibleControl } from "@/lib/formValidation";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DisabledTip } from "@/components/ui/DisabledTip";
-import { AlertCircleIcon, EditIcon, EyeIcon, ListIcon, PlusIcon } from "@/components/ui/icons";
+import { AlertCircleIcon, CheckIcon, ChevronLeftIcon, CloseIcon, EditIcon, EyeIcon, ListIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
 import ExpandToggle from "@/components/ui/ExpandToggle";
 import { NESTED_WIDTH, NearTriggerContext, openedByKey, placeNear, useContentCentre, useNearButton, useNestedDock } from "../nestedDock";
-import { checkRequiredFields, clearFilled } from "@/lib/formValidation";
+import { checkRequiredFields, clearFilled, formProgress } from "@/lib/formValidation";
 
 type BacklogDrawerProps = {
   /** Left side of the header. */
@@ -31,6 +31,8 @@ type BacklogDrawerProps = {
   /** Edit forms pass `false` until something differs from the saved data, which keeps the submit button disabled. */
   canSubmit?: boolean;
   onClose: () => void;
+  /** A large form that slides in as a full-height panel from the right instead of the centred card (Create backlog, Edit backlog). */
+  side?: boolean;
   children: ReactNode;
   /** A second column shown beside `children` when the panel is wide enough (below that it goes under them): the panel is then wider, and each side scrolls on its own. */
   aside?: ReactNode;
@@ -47,14 +49,15 @@ type BacklogDrawerProps = {
  * card (and can be expanded to nearly the whole window); a small one (`compact`: a name, a few fields, a confirmation) is a card of the height its content needs, 23rem wide, centred across and a little above the middle of the screen (never against the top edge), that
  * grows as validation messages or more content appear and scrolls only when it would pass the screen.
  */
-export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submitLabel, onSubmit, onClose, compact = false, narrow = false, columnsWhenShort = false, danger = false, viewOnly = false, screenCentre: centred = false, canSubmit = true, children, aside, inline = false }: BacklogDrawerProps) {
+export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submitLabel, onSubmit, onClose, compact = false, narrow = false, columnsWhenShort = false, danger = false, viewOnly = false, screenCentre: centred = false, canSubmit = true, children, aside, inline = false, side = false }: BacklogDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [closing, setClosing] = useState(false);
   const [saving, setSaving] = useState(false);
   // A small form opened over another form (Add Owner / Add Team Member inside a backlog form) sits in the middle of that form; only that form is blurred behind it.
   const dock = useNestedDock(compact && !inline);
-  // Small forms open in the middle of the window, a little above the true centre (never beside the button that opened it). Every form, large or small, is a centred card; a selection panel opened from
+  // Small forms open in the middle of the window, a little above the true centre (never beside the button that opened it). The large backlog forms (Create / Edit backlog) are a panel on the
+  // right, as they were first; a selection panel opened from
   // inside another form (`dock`) sits beside that form.
   const [byKey] = useState(openedByKey);
   const keyCentred = byKey && compact;
@@ -139,15 +142,28 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
     e.currentTarget.releasePointerCapture(e.pointerId);
   }
 
+  // The Save button's icon and name turn green from the left as the required fields are filled in, and are fully green once all of them are. It can still be pressed early (it names what is missing).
+  const [progress, setProgress] = useState(0);
+  const watch = useCallback((el: HTMLFormElement | null) => {
+    if (el) requestAnimationFrame(() => setProgress(formProgress(el)));
+  }, []);
+  const saveIcon = /delete|remove/i.test(submitLabel) ? <TrashIcon width={18} height={18} aria-hidden="true" /> : <CheckIcon width={18} height={18} aria-hidden="true" />;
+  const label = (
+    <>
+      {!saving && saveIcon}
+      {saving ? "Saving…" : submitLabel}
+    </>
+  );
   const form = (
     <form
+      ref={watch}
       noValidate
       onSubmit={handleSubmit}
       // A field that was marked missing loses its red mark once it has a value.
-      onInput={(e) => clearFilled(e.currentTarget)}
+      onInput={(e) => (clearFilled(e.currentTarget), watch(e.currentTarget))}
       onClickCapture={(e) => {
         const form = e.currentTarget;
-        requestAnimationFrame(() => clearFilled(form));
+        requestAnimationFrame(() => (clearFilled(form), setProgress(formProgress(form))));
       }}
       className={inline ? "flex flex-col" : compact ? "flex max-h-[inherit] flex-col" : "flex h-full flex-col"}
     >
@@ -194,6 +210,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
           onClick={inline ? onClose : requestClose}
           className="btn btn-secondary"
         >
+          {inline ? <ChevronLeftIcon width={18} height={18} aria-hidden="true" /> : <CloseIcon width={18} height={18} aria-hidden="true" />}
           {inline ? "Back" : viewOnly ? "Close" : "Cancel"}
         </button>
         {!viewOnly && (
@@ -204,7 +221,11 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
               className={`btn ${danger ? "btn-danger" : "btn-brand"}`}
               aria-busy={saving}
             >
-              {saving ? "Saving…" : submitLabel}
+              <span className="relative inline-flex items-center gap-2">
+                {label}
+                {/* A green copy of the icon and the name is laid over the white one and shown from the left up to the form's progress, so the colour runs across them left to right. */}
+                {!danger && <span aria-hidden="true" className="absolute inset-0 inline-flex items-center gap-2 text-green-400 dark:text-white dark:[text-shadow:0_1px_2px_rgb(6_16_36/0.55)] transition-[clip-path] duration-300 ease-out" style={{ clipPath: `inset(0 ${100 - Math.round(progress * 100)}% 0 0)` }}>{label}</span>}
+              </span>
             </button>
           </DisabledTip>
         )}
@@ -242,7 +263,7 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
       }}
       aria-label="Backlog item"
       style={screenCentre && !pos ? { left: "50%", top: "50%", right: "auto", bottom: "auto", margin: 0, translate: "-50% -50%" } : pos ? { left: pos.left, top: pos.top, width: pos.width, right: "auto", bottom: "auto", margin: 0, translate: "none", height: "fit-content" } : dock ? { left: dock.left, top: dock.top, right: "auto", bottom: "auto", margin: 0, translate: "0 -50%", width: NESTED_WIDTH, maxHeight: dock.height } : near ? { left: near.left, top: nearTop ?? near.buttonBottom + 8, right: "auto", bottom: "auto", margin: 0, translate: "none", height: "fit-content", maxHeight: `calc(100dvh - ${nearTop ?? near.buttonBottom + 8}px - 1rem)` } : centre ? { left: centre, right: "auto", top: "10dvh", bottom: "auto", margin: 0, translate: "-50% 0" } : undefined}
-      className={dock ? `nested-panel nested-center fixed h-fit overflow-hidden card p-0 text-foreground shadow-modal backdrop:bg-transparent` : `fixed border border-border bg-surface p-0 text-foreground shadow-modal backdrop:bg-black/50 ${!compact && expanded ? "compact-modal inset-0 m-0 h-dvh max-h-dvh w-screen max-w-none overflow-hidden rounded-none border-0" : `compact-modal${columnsWhenShort ? " short-form" : ""} inset-0 m-auto overflow-hidden rounded-2xl ${compact ? `inset-y-auto bottom-[4dvh] top-0 h-fit max-h-[calc(96dvh-2rem)] ${narrow ? "w-[min(28rem,calc(100vw-2rem))]" : "w-[min(36rem,calc(100vw-2rem))]"}` : `h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] ${aside ? "max-w-5xl" : "max-w-4xl"}`}`}`}
+      className={dock ? `nested-panel nested-center fixed h-fit overflow-hidden card p-0 text-foreground shadow-modal backdrop:bg-transparent` : `fixed border border-border bg-surface p-0 text-foreground shadow-modal backdrop:bg-black/50 ${!compact && expanded ? "compact-modal inset-0 m-0 h-dvh max-h-dvh w-screen max-w-none overflow-hidden rounded-none border-0" : side && !compact ? `drawer inset-y-0 right-0 m-0 ml-auto h-dvh max-h-dvh w-full rounded-none border-y-0 border-r-0 max-w-6xl` : `compact-modal${columnsWhenShort ? " short-form" : ""} inset-0 m-auto overflow-hidden rounded-2xl ${compact ? `inset-y-auto bottom-[4dvh] top-0 h-fit max-h-[calc(96dvh-2rem)] ${narrow ? "w-[min(28rem,calc(100vw-2rem))]" : "w-[min(36rem,calc(100vw-2rem))]"}` : `h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] ${aside ? "max-w-5xl" : "max-w-3xl"}`}`}`}
     >
       {form}
     </dialog>

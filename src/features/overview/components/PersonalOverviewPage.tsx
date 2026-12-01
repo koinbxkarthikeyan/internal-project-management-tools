@@ -140,7 +140,7 @@ export default function PersonalOverviewPage({ tabs }: { /** Shown in the page h
       </FilterBar>
 
       <section aria-label="Summary">
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border border-border md:grid-cols-4">
           <StatCard label="Assigned tasks" value={counts.total} hint="Assigned to you or led by you" />
           <StatCard label="Done" value={counts.completed} tone="text-emerald-600 dark:text-emerald-300" />
           <StatCard label="In progress" value={counts.inProgress} tone="text-violet-600 dark:text-violet-300" />
@@ -152,7 +152,7 @@ export default function PersonalOverviewPage({ tabs }: { /** Shown in the page h
         </dl>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-5 lg:grid-cols-2">
         <Panel title="Tasks by status" note="Your tasks that match the filters.">
           <StatusChart byStatus={counts.byStatus} total={counts.total} />
         </Panel>

@@ -8,13 +8,12 @@ import type { BacklogItemData, Status } from "@/types/backlog";
 import type { WorkEntry } from "@/types/work";
 import type { Activity } from "../stats";
 
-const card = "card p-5";
 /** The same colours the status badges use. */
 export const STATUS_COLOR: Record<Status, string> = { Open: "#3b82f6", "In progress": "#8b5cf6", "Ready for QA": "#06b6d4", Testing: "#6366f1", Blocked: "#ef4444", "On hold": "#f59e0b", Done: "#10b981" };
 
 export function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section className={`${card} flex min-w-0 flex-col gap-4`}>
+    <section className="flex min-w-0 flex-col gap-3 border-t border-border pt-3">
       <div>
         <h2 className="text-sm font-semibold">{title}</h2>
         {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
@@ -26,9 +25,9 @@ export function Panel({ title, note, children }: { title: string; note?: string;
 
 export function StatCard({ label, value, hint, tone = "text-foreground" }: { label: string; value: ReactNode; hint?: string; tone?: string }) {
   return (
-    <div className="min-w-0 card p-4">
-      <dt className="text-xs font-medium text-muted">{label}</dt>
-      <dd className={`mt-1 truncate text-2xl font-semibold tabular-nums ${tone}`}>{value}</dd>
+    <div className="flex min-w-0 flex-col px-3 py-2">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className={`truncate text-lg font-semibold leading-tight tabular-nums ${tone}`}>{value}</dd>
       {hint && <p className="mt-0.5 truncate text-xs text-muted">{hint}</p>}
     </div>
   );

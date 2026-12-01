@@ -51,7 +51,7 @@ export default function BacklogSidebar() {
   return shell(
     <>
       <header className="sb-card card-inset p-3">
-        <h2 className="sb-label text-base font-semibold">Backlog tracker</h2>
+        <h2 className="sb-label font-display text-base font-semibold">Backlog tracker</h2>
         <p className="sb-label mt-1 text-xs leading-relaxed text-muted">{summary}</p>
         <RailTip label="Create backlog" className="mt-3 sb-create">
           <CreateBacklogButton />

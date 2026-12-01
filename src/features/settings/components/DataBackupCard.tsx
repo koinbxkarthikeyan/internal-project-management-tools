@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import SettingsCard from "./SettingsCard";
 import { getErrorMessage } from "@/lib/apiClient";
 import { exportDatabase, readBackup, restoreDatabase, type BackupSummary } from "@/lib/localApi";
+import { CloseIcon } from "@/components/ui/icons";
 
 const quiet = "h-10 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -93,6 +94,7 @@ export default function DataBackupCard() {
               {busy ? "Restoring…" : "Replace everything with this backup"}
             </button>
             <button type="button" onClick={() => setPending(null)} disabled={busy} className={quiet}>
+              <CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />
               Cancel
             </button>
           </div>

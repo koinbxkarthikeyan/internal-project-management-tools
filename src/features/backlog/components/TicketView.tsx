@@ -8,7 +8,8 @@ import AssigneeStack, { assigneePeople } from "@/components/ui/AssigneeStack";
 import AssigneeField, { cleanAssignees } from "./AssigneeField";
 import { useCallback, useEffect, useState } from "react";
 import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
-import { SelectField, TextAreaField } from "@/components/ui/FormControls";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/FormControls";
+import { AlertCircleIcon, CheckCircleIcon, CheckIcon, ClockIcon, CloseIcon, EditIcon, HandOverIcon, ListIcon, SprintIcon, UsersIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
 import { PRIORITIES, statusLabel } from "@/constants/backlog-options";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -24,11 +25,11 @@ import { ActivityList, whenOrUnavailable } from "./ActivityTimeline";
 import ReopenDialog, { canReopenItem } from "./ReopenDialog";
 import TicketAttachments from "./TicketAttachments";
 
-function Prop({ label, children }: { label: string; children: React.ReactNode }) {
+function Prop({ label, Icon, children }: { label: string; Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-12 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3 border-b border-border/60 py-1.5 text-sm">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
+    <div className="grid min-h-11 grid-cols-[8rem_minmax(0,1fr)] items-center gap-3 border-b border-border/60 py-1 text-sm">
+      <dt className="flex items-center gap-2 text-xs text-muted"><Icon width={15} height={15} className="shrink-0" aria-hidden="true" />{label}</dt>
+      <dd className="min-w-0 break-words text-sm font-medium">{children}</dd>
     </div>
   );
 }
@@ -55,6 +56,7 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
   const [status, setStatus] = useState<Status>(initialStatus ?? first.status);
   // The Assignees being picked (names separated by commas); saved with the Save button under the field.
   const [assignDraft, setAssignDraft] = useState(first.assignees ?? "");
+  const [priorityDraft, setPriorityDraft] = useState<Priority>(first.priority);
   const [comment, setComment] = useState("");
   const [changing, setChanging] = useState(false);
 
@@ -64,6 +66,7 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
     setDescription(t.description ?? "");
     setStatus(t.status);
     setAssignDraft(t.assignees ?? "");
+    setPriorityDraft(t.priority);
     setComment("");
     setEditing(false);
   }, []);
@@ -84,7 +87,8 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
   // The Ticket's assigned users also change its status (and only that).
   const mine = !!user && (ticket.assigneeIds ?? []).includes(user.id);
   const canSetDetails = canEdit;
-  const dirty = title.trim() !== ticket.title || description !== (ticket.description ?? "");
+  // Edit opens the whole form: title and description (the creator's), Assignees and Priority (the creator's and the admins'). One Save sends what changed.
+  const dirty = title.trim() !== ticket.title || description !== (ticket.description ?? "") || priorityDraft !== ticket.priority || cleanAssignees(assignDraft) !== cleanAssignees(ticket.assignees ?? "");
   // Something was saved: My Task and the notifications read the Tickets again.
   const changed = () => user && refreshTicketViews(user.id);
 
@@ -92,7 +96,7 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
     if (!title.trim()) return toast.show("Enter a title for the Ticket.", "danger");
     setSaving(true);
     try {
-      const saved = await backlogService.updateTicket(ticket.id, { title: title.trim(), description, priority: ticket.priority, assignee: ticket.assignees ?? "" });
+      const saved = await backlogService.updateTicket(ticket.id, { title: title.trim(), description, priority: priorityDraft, assignee: cleanAssignees(assignDraft) });
       apply(saved);
       changed();
       toast.show(`${saved.title} updated`);
@@ -100,19 +104,6 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
       toast.show(getErrorMessage(err), "danger");
     } finally {
       setSaving(false);
-    }
-  }
-
-  /** Assign or re-prioritise at once, leaving whatever is being typed in the title and description alone. */
-  async function quick(patch: { priority?: Priority; assignee?: string }, done: string) {
-    try {
-      const saved = await backlogService.updateTicket(ticket.id, { title: ticket.title, description: ticket.description ?? "", priority: patch.priority ?? ticket.priority, assignee: patch.assignee ?? ticket.assignees ?? "" });
-      setTicket(saved);
-      changed();
-      toast.show(done);
-    } catch (err) {
-      toast.show(getErrorMessage(err), "danger");
-      setAssignDraft(ticket.assignees ?? "");
     }
   }
 
@@ -177,11 +168,7 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
           </p>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1 basis-72">
-              {editing ? (
-                <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Title" className="field w-full px-2.5 py-1.5 text-2xl font-semibold" />
-              ) : (
-                <h1 title={ticket.title} className="truncate text-2xl font-semibold">{ticket.title}</h1>
-              )}
+              <h1 title={ticket.title} className="truncate text-2xl font-semibold">{ticket.title}</h1>
               <p className="mt-2 flex flex-wrap items-center gap-2">
                 <StatusBadge status={ticket.status} />
                 <PriorityBadge priority={ticket.priority} />
@@ -189,15 +176,8 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {creator && !editing && <button type="button" onClick={() => setEditing(true)} className={`${btn} border border-border hover:bg-hover`}>Edit</button>}
-              {editing && (
-                <>
-                  {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
-                  <button type="button" onClick={() => apply(ticket)} disabled={saving} className={`${btn} border border-border hover:bg-hover`}>Cancel</button>
-                  <button type="button" onClick={() => void save()} disabled={saving || !dirty || !title.trim()} title={!saving && !dirty ? "No changes to save." : undefined} className={`${btn} btn-brand disabled:cursor-not-allowed disabled:opacity-60`}>{saving ? "Saving…" : "Save"}</button>
-                </>
-              )}
-              {canHand && <button type="button" onClick={() => void handToQa()} disabled={changing} className={`${btn} btn-brand`}>{changing ? "Handing over…" : "Hand to QA"}</button>}
+              {canEdit && !editing && <button type="button" onClick={() => setEditing(true)} className={`${btn} border border-border hover:bg-hover`}><EditIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Edit</button>}
+              {canHand && <button type="button" onClick={() => void handToQa()} disabled={changing} className={`${btn} btn-brand`}>{!changing && <HandOverIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />}{changing ? "Handing over…" : "Hand to QA"}</button>}
               {canReopenItem(ticket, task, user, isAdmin, isQa) && <button type="button" onClick={() => setReopening(true)} className={`${btn} border border-accent text-accent hover:bg-accent-soft`}>Reopen</button>}
             </div>
           </div>
@@ -205,31 +185,47 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
         {error && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{error}</p>}
         {canSendBack && status === ticket.status && <SendBack onSend={sendBack} />}
 
+        {editing && (
+          <form aria-label="Edit Ticket" onSubmit={(e) => (e.preventDefault(), void save())} className="flex flex-col gap-4 rounded-xl border border-border bg-background/60 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+              <h2 className="flex items-center gap-2 text-sm font-semibold"><EditIcon width={16} height={16} className="text-accent" aria-hidden="true" />Edit Ticket</h2>
+              <span className="text-xs text-muted">Changes are saved when you press Save changes.</span>
+            </div>
+            {creator && <TextField label="Title" required value={title} onChange={setTitle} placeholder="What needs fixing or checking?" />}
+            {creator && <TextAreaField label="Description" rows={5} value={description} onChange={setDescription} placeholder="Steps to reproduce, what you expected, what happened" />}
+            {canSetDetails && (
+              <div className="grid gap-3 @2xl:grid-cols-2">
+                <SelectField label="Priority" value={priorityDraft} onChange={(v) => setPriorityDraft(v as Priority)} options={PRIORITIES} />
+                <AssigneeField value={assignDraft} onChange={setAssignDraft} />
+              </div>
+            )}
+            {!creator && <p className="text-xs text-muted">Only the person who created this Ticket can change its title and description.</p>}
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3">
+              {dirty && <span className="mr-auto text-xs text-muted">Unsaved changes</span>}
+              <button type="button" onClick={() => apply(ticket)} disabled={saving} className={`${btn} border border-border hover:bg-hover`}><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
+              <button type="submit" disabled={saving || !dirty || !title.trim()} title={!saving && !dirty ? "No changes to save." : undefined} className={`${btn} btn-brand disabled:cursor-not-allowed disabled:opacity-60`}>{!saving && <CheckIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />}{saving ? "Saving…" : "Save changes"}</button>
+            </div>
+          </form>
+        )}
+
         <section aria-label="Properties">
           <dl className="grid gap-x-8 border-t border-border/60 @2xl:grid-cols-2">
-            <Prop label="Status">
+            <Prop label="Status" Icon={CheckCircleIcon}>
+              <div className="max-w-64">
               <SelectField label="" value={status} onChange={(v) => setStatus(v as Status)} options={options} disabled={!(canEdit || mine) || ticket.status === "Done"} disabledReason={ticket.status === "Done" ? "Use Reopen to change a completed Ticket." : "You can't change this Ticket's status."} />
+              </div>
             </Prop>
-            <Prop label="Assignee">
-              {canSetDetails ? (
-                // Ticking or unticking a person saves at once (no Save button).
-                <AssigneeField bare value={assignDraft} onChange={setAssignDraft} onPick={(v) => void quick({ assignee: cleanAssignees(v) }, cleanAssignees(v) ? `Assigned to ${cleanAssignees(v)}` : "Unassigned")} />
-              ) : (
-                <AssigneeStack people={assigneePeople(ticket.assignees, users)} />
-              )}
-            </Prop>
-            <Prop label="Assigned team">{ticket.assignees ? ([...new Set(assigneePeople(ticket.assignees, users).map((p) => p.team).filter(Boolean))].join(", ") || ticket.assignedTeam || "No team") : "–"}</Prop>
-            <Prop label="Priority">
-              {canSetDetails ? <SelectField label="" value={ticket.priority} onChange={(v) => void quick({ priority: v as Priority }, `Priority set to ${v}`)} options={PRIORITIES} /> : <PriorityBadge priority={ticket.priority} />}
-            </Prop>
-            {ticket.deadline && <Prop label="Due date">{formatDeadline(ticket.deadline)}</Prop>}
-            <Prop label="Created by">{ticket.createdBy ?? "–"}{ticket.createdByTeam ? ` · ${ticket.createdByTeam}` : ""}</Prop>
-            <Prop label="Created">{whenOrUnavailable(ticket.created, ticket.createdAt)}</Prop>
-            <Prop label="Updated">{whenOrUnavailable(undefined, ticket.updatedAt)}</Prop>
-            <Prop label="Parent task"><span className="font-mono text-xs text-muted">{task.id}</span> {task.title}</Prop>
-            <Prop label="Sprint"><SprintName name={ticket.sprint} /></Prop>
+            {!editing && <Prop label="Assignee" Icon={UsersIcon}><AssigneeStack people={assigneePeople(ticket.assignees, users)} /></Prop>}
+            <Prop label="Assigned team" Icon={UsersIcon}>{ticket.assignees ? ([...new Set(assigneePeople(ticket.assignees, users).map((p) => p.team).filter(Boolean))].join(", ") || ticket.assignedTeam || "No team") : "–"}</Prop>
+            {!editing && <Prop label="Priority" Icon={AlertCircleIcon}><PriorityBadge priority={ticket.priority} /></Prop>}
+            {ticket.deadline && <Prop label="Due date" Icon={ClockIcon}>{formatDeadline(ticket.deadline)}</Prop>}
+            <Prop label="Created by" Icon={UsersIcon}>{ticket.createdBy ?? "–"}{ticket.createdByTeam ? ` · ${ticket.createdByTeam}` : ""}</Prop>
+            <Prop label="Created" Icon={ClockIcon}>{whenOrUnavailable(ticket.created, ticket.createdAt)}</Prop>
+            <Prop label="Updated" Icon={ClockIcon}>{whenOrUnavailable(undefined, ticket.updatedAt)}</Prop>
+            <Prop label="Parent task" Icon={ListIcon}><span className="font-mono text-xs text-muted">{task.id}</span> {task.title}</Prop>
+            <Prop label="Sprint" Icon={SprintIcon}><SprintName name={ticket.sprint} /></Prop>
             {reopens.length > 0 && (
-              <Prop label="Reopened">
+              <Prop label="Reopened" Icon={ClockIcon}>
                 {whenOrUnavailable(undefined, reopens[0].reopen?.at)} by {reopens[0].reopen?.by}
                 {reopens.length > 1 && <span className="block text-xs text-muted">{reopens.length} times in all (see Activity)</span>}
               </Prop>
@@ -238,16 +234,12 @@ export default function TicketView({ ticket: first, task, initialStatus }: { tic
           {status !== ticket.status && <p className="mt-2 text-xs text-muted">Write the comment for this change in the {MESSAGES_LABEL}, then press Save status.</p>}
         </section>
 
-        <section aria-label="Description" className="border-t border-border/60 pt-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Description</h2>
-          {editing ? (
-            <div className="mt-2">
-              <TextAreaField label="Description" rows={8} value={description} onChange={setDescription} placeholder="Steps to reproduce, what you expected, what happened" />
-            </div>
-          ) : (
+        {!editing && (
+          <section aria-label="Description" className="border-t border-border/60 pt-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">Description</h2>
             <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed">{ticket.description || <span className="text-muted">No description.</span>}</p>
-          )}
-        </section>
+          </section>
+        )}
 
         <TicketAttachments ticketCode={ticket.id} canEdit={canEdit} />
       </article>

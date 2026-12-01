@@ -15,6 +15,15 @@ const plexSans = localFont({
   fallback: ["Arial", "sans-serif"],
 });
 
+// The one display font, used only for page titles, the greeting and section headings (Sora, variable weight); everything else is IBM Plex Sans.
+const sora = localFont({
+  variable: "--font-sora",
+  src: "./fonts/Sora-Variable.woff2",
+  weight: "100 800",
+  display: "swap",
+  fallback: ["Arial", "sans-serif"],
+});
+
 const geistMono = localFont({
   variable: "--font-geist-mono",
   src: "./fonts/GeistMono-Variable.woff2",
@@ -40,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plexSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${sora.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         {/* A plain inline script in <head> runs before the first paint, so the right theme is on <html> from the start. */}

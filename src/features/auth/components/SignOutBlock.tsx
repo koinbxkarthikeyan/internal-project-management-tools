@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import RailTip from "@/components/ui/RailTip";
-import { ChevronRightIcon, LogoutIcon, SettingsIcon } from "@/components/ui/icons";
+import { BookIcon, ChevronRightIcon, LogoutIcon, SettingsIcon } from "@/components/ui/icons";
 import { LOGIN_PATH } from "@/constants/auth";
 import { signOut } from "@/lib/auth/authService";
 import Avatar from "@/features/messages/components/Avatar";
@@ -22,7 +22,7 @@ const PART = "data-account-part";
  * The menu is drawn in a portal so neither the narrow rail nor the drawer clips it.
  */
 export default function SignOutBlock() {
-  const { user } = useAuth();
+  const { user, settingsOnly } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const card = useRef<HTMLButtonElement>(null);
@@ -99,6 +99,18 @@ export default function SignOutBlock() {
                 <SettingsIcon className="shrink-0" />
                 Settings
               </Link>
+              {!settingsOnly && (
+                <Link
+                  href="/guide"
+                  role="menuitem"
+                  aria-current={pathname === "/guide" ? "page" : undefined}
+                  onClick={() => setAt(null)}
+                  className={`${item} ${pathname === "/guide" ? "bg-accent-soft font-medium text-accent" : "text-muted"}`}
+                >
+                  <BookIcon className="shrink-0" />
+                  Guide
+                </Link>
+              )}
               <button
                 type="button"
                 role="menuitem"

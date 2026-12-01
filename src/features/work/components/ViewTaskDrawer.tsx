@@ -25,6 +25,7 @@ import { useItemDetailStore } from "@/stores/itemDetailStore";
 import type { BacklogItemData, Status } from "@/types/backlog";
 import { FieldError } from "@/components/ui/FieldError";
 import { DEVELOPER_ETA, EXPECTED_ETA } from "@/constants/eta";
+import { HandOverIcon } from "@/components/ui/icons";
 
 type Row = { label: string; value: React.ReactNode };
 
@@ -201,7 +202,7 @@ export default function ViewTaskDrawer({ item, onClose, viewOnly: forceViewOnly 
       {canHand && (
         <div className="flex flex-wrap items-center justify-between gap-3 card-inset px-4 py-3">
           <p className="text-sm"><span className="font-medium">With the developer</span> <span className="text-muted">· when the work is done, hand it to QA.</span></p>
-          <button type="button" onClick={() => void handToQa()} disabled={handing} className="btn-brand h-9 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">{handing ? "Handing over…" : "Hand to QA"}</button>
+          <button type="button" onClick={() => void handToQa()} disabled={handing} className="btn-brand h-9 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">{!handing && <HandOverIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />}{handing ? "Handing over…" : "Hand to QA"}</button>
         </div>
       )}
       {isLead && (

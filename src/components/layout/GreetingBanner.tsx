@@ -54,7 +54,7 @@ export default function GreetingBanner({ description, workLink = true, children 
       <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-gradient-to-r from-surface via-surface to-accent-soft/40 px-5 py-4">
         <div className="relative z-10 min-w-0">
           {/* The greeting depends on the time of day, so it can differ between the server's render and the browser's. */}
-          <h1 suppressHydrationWarning className="text-xl font-semibold tracking-tight sm:text-2xl">
+          <h1 suppressHydrationWarning className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
             {greeting}
             {first && (
               <>

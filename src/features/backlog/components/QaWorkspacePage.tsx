@@ -176,7 +176,7 @@ export default function QaWorkspacePage() {
               <QaTaskList tasks={sortTasks(shown, sort, assigneeText, teamText)} sort={sort} onSort={changeSort} onSetSort={applySort} selectedId={selected ?? undefined} onOpen={open} assignee={assigneeText} team={teamText} reopen={reopen} unreadFor={(t) => unreadForTask(notices, t)} />
             )
           ) : (
-            <QaTaskBoard tasks={sortTasks(shown, sort, assigneeText, teamText)} totals={totals} filtering={filtering} onOpen={open} onMove={canWork ? move : undefined} assignee={assigneeText} team={teamText} reopen={reopen} unreadFor={(t) => unreadForTask(notices, t)} onBell={(t) => { const n = unreadNoticesForTask(notices, t)[0]; if (n) openNotification(n); }} />
+            <QaTaskBoard tasks={sortTasks(shown, sort, assigneeText, teamText)} totals={totals} filtering={filtering} onOpen={open} onMove={canWork ? move : undefined} team={teamText} reopen={reopen} unreadFor={(t) => unreadForTask(notices, t)} onBell={(t) => { const n = unreadNoticesForTask(notices, t)[0]; if (n) openNotification(n); }} />
           )}
           </TabSwap>
         </>

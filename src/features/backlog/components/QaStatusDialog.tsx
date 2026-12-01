@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { getErrorMessage } from "@/lib/apiClient";
 import * as backlogService from "@/services/backlogService";
 import type { BacklogItemData, Status } from "@/types/backlog";
+import { CloseIcon } from "@/components/ui/icons";
 
 /** Changes one task's status from the Ready for QA list (Open for testing, or Close as Done). Like every status change it carries a comment. Only this task is touched. */
 export default function QaStatusDialog({ task, status, title, confirm, placeholder, onClose, onDone }: { task: BacklogItemData; status: Status; title: string; confirm: string; placeholder: string; onClose: () => void; onDone: () => void }) {
@@ -46,7 +47,7 @@ export default function QaStatusDialog({ task, status, title, confirm, placehold
         <TextAreaField label="Comment" required rows={3} value={comment} onChange={setComment} placeholder={placeholder} />
       </div>
       <div className="mt-4 flex justify-end gap-2">
-        <button type="button" onClick={() => ref.current?.close()} className="h-9 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent">Cancel</button>
+        <button type="button" onClick={() => ref.current?.close()} className="h-9 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
         <button type="button" onClick={() => void save()} disabled={!comment.trim() || busy} className="btn-brand h-9 rounded-xl px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60">
           {busy ? "Saving…" : confirm}
         </button>

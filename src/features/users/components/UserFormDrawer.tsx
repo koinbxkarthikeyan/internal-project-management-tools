@@ -131,7 +131,7 @@ export default function UserFormDrawer({ user, isSelf = false, onSaved, onCreate
   }
 
   return (
-    <BacklogDrawer heading={user ? "Edit user" : "Add Team Member"} subtitle={user ? "Update this person's details and access." : "Add someone who can sign in to the tracker."} submitLabel={user ? "Save user" : "Add Team Member"} compact canSubmit={!unchanged} onClose={onClose} onSubmit={submit}>
+    <BacklogDrawer heading={user ? "Edit user" : "Add Team Member"} subtitle={user ? "Update this person's details and access." : "Add someone who can sign in to the tracker."} submitLabel="Save Team Member" compact canSubmit={!unchanged} onClose={onClose} onSubmit={submit}>
       <TextField label="Name" required value={name} onChange={changeName} placeholder="e.g. Jordan Blake" />
       <EmailField label="Email" required value={email} onChange={clear(setEmail)} placeholder={`name@${ALLOWED_EMAIL_DOMAIN}`} />
       <SelectField

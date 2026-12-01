@@ -16,5 +16,7 @@ export const BACKLOG_NAV_ITEMS: readonly {
   { id: "sprint-plan", label: "Sprint plan", href: "/sprint-plan" },
   { id: "ready-for-qa", label: "QA Workspace", href: "/qa-workspace" },
   { id: "completed", label: "Done", href: "/completed" },
-  { id: "owners-sprints", label: "Owners & sprints", href: "/owners-sprints" },
 ];
+
+/** Owners is listed with the Workspace pages (Team Members, Bulk Upload), not with the Backlog ones. */
+export const OWNERS_NAV_ITEM = { id: "owners-sprints", label: "Owners", href: "/owners-sprints" } as const;

@@ -18,7 +18,7 @@ type CreateOwnerDrawerProps = {
 export default function CreateOwnerDrawer({
   onClose,
   heading = "Create owner",
-  submitLabel = "Create owner",
+  submitLabel = "Save Owner",
   requireRole = false,
   showRole = true,
   onCreated,

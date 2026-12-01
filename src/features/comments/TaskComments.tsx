@@ -10,6 +10,7 @@ import { useThread } from "@/features/messages/components/useThread";
 import { useUsers } from "@/features/users/hooks/useUsers";
 import * as chat from "@/services/messageService";
 import { apiIdForCode } from "@/services/mappers";
+import { CloseIcon } from "@/components/ui/icons";
 
 /** When a status is being changed, the comment that goes with the change is typed in this section (it also becomes a message in the list once saved). */
 export type StatusChangeComposer = { label: string; value: string; onChange: (v: string) => void; submitLabel: string; busy: boolean; onSubmit: () => void; onCancel: () => void };
@@ -91,7 +92,7 @@ export default function TaskComments({ taskId, reloadToken = 0, statusChange, fi
                   <button type="button" onClick={statusChange.onSubmit} disabled={!statusChange.value.trim() || statusChange.busy} className="btn-brand h-9 rounded-xl px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">
                     {statusChange.busy ? "Saving…" : statusChange.submitLabel}
                   </button>
-                  <button type="button" onClick={statusChange.onCancel} className="h-9 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent">Cancel</button>
+                  <button type="button" onClick={statusChange.onCancel} className="h-9 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
                 </div>
               </div>
             ) : undefined

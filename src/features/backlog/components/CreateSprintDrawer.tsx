@@ -23,7 +23,7 @@ export default function CreateSprintDrawer({ onClose }: CreateSprintDrawerProps)
   return (
     <SprintFormDrawer
       heading="Plan New Sprint"
-      submitLabel="Plan sprint"
+      submitLabel="Save sprint"
       withLeave={isSuperAdmin}
       initial={{ name: `Sprint ${max + 1}`, start, goal: "", podIds: [] }}
       dateProblem={(s, e) => sprintDateProblem(sprints, s, e)}

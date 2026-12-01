@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { createElement, type ComponentType, type ReactNode, type SVGProps } from "react";
-import { BoardIcon, ChatIcon, CheckCircleIcon, ClockIcon, EyeIcon, ListIcon, OverviewIcon, SprintIcon, UploadIcon, UsersIcon } from "@/components/ui/icons";
+import { BoardIcon, BookIcon, ChatIcon, CheckCircleIcon, ClockIcon, EyeIcon, ListIcon, OverviewIcon, SprintIcon, UploadIcon, UsersIcon } from "@/components/ui/icons";
 
 type PageHeaderProps = {
   title: string;
@@ -33,6 +33,7 @@ const PAGE_ICONS: [string, PageIcon][] = [
   ["/users", UsersIcon],
   ["/bulk-upload", UploadIcon],
   ["/messages", ChatIcon],
+  ["/guide", BookIcon],
 ];
 const iconFor = (path: string): PageIcon | undefined => PAGE_ICONS.filter(([p]) => path === p || path.startsWith(`${p}/`)).sort((a, b) => b[0].length - a[0].length)[0]?.[1];
 
@@ -47,7 +48,7 @@ export default function PageHeader({ title, description, actions, oneLine = fals
     return (
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:flex sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
         <div className="contents sm:block sm:min-w-0 sm:flex-1 sm:basis-72">
-          <h1 className="row-start-1 flex min-w-0 items-center gap-2 text-2xl font-semibold tracking-tight sm:overflow-visible"><TitleIcon /><span className="min-w-0 truncate sm:whitespace-normal">{title}</span></h1>
+          <h1 className="row-start-1 flex min-w-0 items-center gap-2 font-display text-2xl font-semibold tracking-tight sm:overflow-visible"><TitleIcon /><span className="min-w-0 truncate sm:whitespace-normal">{title}</span></h1>
           {description && <div className="col-span-2 row-start-2 min-w-0 text-sm text-muted sm:col-auto sm:row-auto sm:mt-1">{description}</div>}
         </div>
         {actions && <div className="col-start-2 row-start-1 shrink-0 sm:col-auto sm:row-auto">{actions}</div>}
@@ -57,7 +58,7 @@ export default function PageHeader({ title, description, actions, oneLine = fals
     <header className="flex flex-wrap items-start justify-between gap-4">
       {/* The text takes the free width (so a long description doesn't push the action down); it wraps under only on narrow screens. */}
       <div className="min-w-0 flex-1 basis-72">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight"><TitleIcon />{title}</h1>
+        <h1 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-tight"><TitleIcon />{title}</h1>
         {description && <div className="mt-1 max-w-3xl truncate text-sm text-muted">{description}</div>}
       </div>
       {/* The actions are centred on the title line, whatever they are (a button, a status text, a switch), and the description wraps at one comfortable width on every page. */}

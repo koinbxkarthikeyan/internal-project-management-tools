@@ -8,7 +8,7 @@ const at = (pathname: string, ...pages: string[]) => pages.some((p) => pathname 
 export const canPressB = (pathname: string, view?: string | null) => !at(pathname, "/bulk-upload", "/my-sprint", "/my-task") && !(at(pathname, "/overview") && view === "mine");
 /** The pages with a search box (the Sprint plan has its own search form over every task). */
 export const hasSearch = (pathname: string) => at(pathname, "/all-items", "/backlog", "/users", "/owners-sprints", "/sprint-plan");
-/** O: the Owners & sprints page (admins). */
+/** O: the Owners page (admins). */
 export const canPressO = (pathname: string) => at(pathname, "/owners-sprints");
 /** T: the Team Members page (admins). */
 export const canPressT = (pathname: string) => at(pathname, "/users");

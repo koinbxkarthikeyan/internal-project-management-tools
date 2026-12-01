@@ -2,6 +2,8 @@
 
 import { AlertCircleIcon, ListIcon, UsersIcon } from "@/components/ui/icons";
 import { SprintName } from "@/components/ui/NameWithIcon";
+import AssigneeStack, { assigneePeople } from "@/components/ui/AssigneeStack";
+import { useUsers } from "@/features/users/hooks/useUsers";
 import ViewToggle from "@/components/ui/ViewToggle";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import TabSwap from "@/components/ui/TabSwap";
@@ -49,6 +51,7 @@ const TABS: { id: Tab; label: string; Icon: typeof ListIcon }[] = [
 export default function MyTaskPage() {
   const { items: shared, activeSprint, refreshItems, sprints } = useBacklog();
   const { user } = useAuth();
+  const users = useUsers();
   const router = useRouter();
   // A task opens as its own full page (its details, its Tickets as a board, history and comments); Back returns here.
   // A Ticket opens as its own page. `comment` (from a notification) makes the page scroll to that comment.
@@ -218,6 +221,7 @@ export default function MyTaskPage() {
                   <th scope="col" className={head}>Priority</th>
                   <th scope="col" className={head}>Status</th>
                   <th scope="col" className={head}>Sprint</th>
+                  <th scope="col" className={head}>Assigned To</th>
                   <th scope="col" className={head}>Expected ETA</th>
                   <th scope="col" className={head}>Developer ETA</th>
                   <th scope="col" className={head}>Ready for QA Date</th>
@@ -245,6 +249,7 @@ export default function MyTaskPage() {
                       <StatusBadge status={item.status} />
                     </td>
                     <td data-label="Sprint" className="whitespace-nowrap px-4 py-2 text-muted"><SprintName name={item.sprint} /></td>
+                    <td data-label="Assigned To" className="px-4 py-2"><AssigneeStack passive people={assigneePeople(item.assignees, users)} size={24} /></td>
                     <td data-label={EXPECTED_ETA} className="whitespace-nowrap px-4 py-2 text-muted">
                       {item.deadline ? <time dateTime={item.deadline}>{formatDeadline(item.deadline)}</time> : "–"}
                     </td>
@@ -256,7 +261,7 @@ export default function MyTaskPage() {
                     </td>
                     <td data-label="Actions" className="whitespace-nowrap px-4 py-2 text-right"><span className="inline-flex items-center gap-1.5"><CreateTicketButton task={item} /></span></td>
                   </tr>
-                  <CollapseRow open={opened.has(item.id)} colSpan={10} className={PRIORITY_ROW[item.priority]}><TaskCardMore task={item} /></CollapseRow>
+                  <CollapseRow open={opened.has(item.id)} colSpan={11} className={PRIORITY_ROW[item.priority]}><TaskCardMore task={item} /></CollapseRow>
                   </Fragment>
                 ))}
               </tbody>

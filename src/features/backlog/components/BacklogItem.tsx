@@ -2,6 +2,8 @@
 
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import PersonLabel from "@/components/ui/PersonLabel";
+import AssigneeStack, { assigneePeople } from "@/components/ui/AssigneeStack";
+import { useUsers } from "@/features/users/hooks/useUsers";
 import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
 import type { BacklogItemData } from "@/types/backlog";
 import { formatDeadline } from "../utils";
@@ -37,6 +39,7 @@ type BacklogItemProps = {
 
 export default function BacklogItem({ item, actions, rowAction, leaving = false, index = 0 }: BacklogItemProps) {
   const { allPods, sprints, items, hiddenItems } = useBacklog();
+  const users = useUsers();
   // A task of a closed sprint is read-only: a click (or the menu) opens View instead of Edit, and Hide / Delete are not offered.
   const closed = sprints.some((s) => s.name === item.sprint && s.status === "Closed");
   const [viewing, setViewing] = useState(false);
@@ -105,6 +108,10 @@ export default function BacklogItem({ item, actions, rowAction, leaving = false,
         <div className="flex items-center justify-between gap-3 @4xl:contents">
           <span className="text-xs text-muted @4xl:hidden">Owner</span>
           <PersonLabel kind="owner" name={item.owner} />
+        </div>
+        <div className="flex items-center justify-between gap-3 @4xl:contents">
+          <span className="text-xs text-muted @4xl:hidden">Assigned To</span>
+          <span className="flex text-sm"><AssigneeStack passive people={assigneePeople(item.assignees, users)} size={24} /></span>
         </div>
         <div className="flex items-center justify-between gap-3 @4xl:contents">
           <span className="text-xs text-muted @4xl:hidden">Expected ETA</span>

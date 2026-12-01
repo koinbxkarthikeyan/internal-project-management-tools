@@ -2,6 +2,7 @@
 
 import { useState, type FocusEvent, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { SparkIcon } from "@/components/ui/icons";
@@ -50,7 +51,7 @@ export default function AuthShell({ title, description, children }: AuthShellPro
           />
         </div>
       </div>
-      <div className="absolute right-4 top-4 z-10 rounded-xl bg-surface/70 shadow-sm backdrop-blur-sm">
+      <div className="fixed right-4 top-4 z-20 rounded-xl bg-surface/70 shadow-sm backdrop-blur-sm">
         <ThemeToggle />
       </div>
       <main className="anim-page-in relative z-10 w-full max-w-[420px]">
@@ -73,6 +74,9 @@ export default function AuthShell({ title, description, children }: AuthShellPro
             <div key={title} className="anim-step-in mt-6">{children}</div>
           </div>
         </section>
+        <p className="mt-4 text-center text-sm">
+          <Link href="/how-it-works" className="font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">See how the Team Member flow works</Link>
+        </p>
         <p className="mt-5 text-center text-xs font-medium tracking-wide text-muted">© {new Date().getFullYear()} KoinBX · All rights reserved</p>
       </main>
     </div>

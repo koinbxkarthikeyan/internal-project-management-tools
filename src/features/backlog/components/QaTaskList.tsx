@@ -17,7 +17,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "title", label: "Task" },
   { key: "status", label: "Status" },
   { key: "priority", label: "Priority" },
-  { key: "assignee", label: "Assignee" },
+  { key: "assignee", label: "Assigned To" },
   { key: "team", label: "Team" },
   { key: "tickets", label: "Tickets" },
 ];
@@ -82,7 +82,7 @@ export default function QaTaskList({ tasks, sort, onSort, onSetSort, selectedId,
                 </td>
                 <td data-label="Status" className="px-3 py-2.5"><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${col?.tone ?? ""}`}>{col?.title ?? t.status}</span></td>
                 <td data-label="Priority" className="px-3 py-2.5"><PriorityBadge priority={t.priority} /></td>
-                <td data-label="Assignee" className="px-3 py-2.5 text-xs"><AssigneeStack people={people(t)} size={24} /></td>
+                <td data-label="Assigned To" className="px-3 py-2.5 text-xs"><AssigneeStack people={people(t)} size={24} /></td>
                 <td data-label="Team" className="px-3 py-2.5 text-xs text-muted">{team(t) ? <TeamName name={team(t)} /> : "–"}</td>
                 <td data-label="Tickets" className="px-3 py-2.5 text-xs">{t.ticketStats ? (t.ticketStats.total > 0 ? `${t.ticketStats.done}/${t.ticketStats.total} done` : "0") : "–"}</td>
                 <td data-actions className="whitespace-nowrap px-3 py-2.5"><span className="flex items-center justify-end gap-2"><CreateTicketButton task={t} />{reopen(t)}</span></td>

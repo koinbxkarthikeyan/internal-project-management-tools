@@ -42,7 +42,7 @@ export const cleanAssignees = (value: string) => assigneeNames(value).join(", ")
 export default function AssigneeField({ value, onChange, placeholder, onPick, bare = false }: AssigneeFieldProps) {
   const users = useUsers();
   const usersStatus = useUsersStore((st) => st.optionsStatus);
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const hint = placeholder ?? (isAdmin ? "Search or select team members. Type + to add a new team member." : "Search or select team members.");
   const [adding, setAdding] = useState(false);
   const [up, setUp] = useState(false);
@@ -73,6 +73,9 @@ export default function AssigneeField({ value, onChange, placeholder, onPick, ba
     seen.add(key);
     return true;
   });
+  // The signed-in person comes first in the list: assigning yourself is the usual choice.
+  const mine = (name: string) => !!user && name.toLowerCase() === user.name.toLowerCase();
+  matches.sort((a, b) => Number(mine(b.name)) - Number(mine(a.name)));
 
   function toggle(name: string) {
     // Keep the names already chosen; half-typed search text is dropped.
@@ -135,7 +138,7 @@ export default function AssigneeField({ value, onChange, placeholder, onPick, ba
                     on ? "font-medium text-accent" : ""
                   }`}
                 >
-                  <span className="min-w-0 truncate">{u.name}</span>
+                  <span className="min-w-0 truncate">{u.name}{mine(u.name) && <span className="ml-1.5 text-xs font-normal text-muted">(you)</span>}</span>
                   {on && <span className="shrink-0 text-xs text-muted">✓</span>}
                 </button>
               </li>

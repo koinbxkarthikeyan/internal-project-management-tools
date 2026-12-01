@@ -8,6 +8,7 @@ import { FOCUS_HOURS_PER_DAY, WORK_KINDS } from "@/constants/work";
 import type { BacklogItemData, Sprint } from "@/types/backlog";
 import type { Pod, WorkEntry } from "@/types/work";
 import { downloadWorkExcel } from "../exportWorkExcel";
+import PersonInsights from "./PersonInsights";
 import TaskHistoryModal from "./TaskHistoryModal";
 import { carriedChain } from "./TaskSprintHours";
 import { useUsers } from "@/features/users/hooks/useUsers";
@@ -174,7 +175,12 @@ export default function EveryoneView({ sprints, entries: teamEntries, people: te
       </div>
 
       <section className={card} aria-label={BREAKDOWNS.find((b) => b.id === breakdown)?.label}>
-        {breakdown === "person" && <ByPerson people={everyPerson} entries={entries} tasks={tasks} allTasks={allTasks} colorOf={colorOf} podNames={podNames} expOf={expOf} details={details} />}
+        {breakdown === "person" && (
+          <div className="flex flex-col gap-8">
+            <PersonInsights people={everyPerson} entries={entries} tasks={tasks} allTasks={allTasks} sprints={sprints} expOf={expOf} />
+            <ByPerson people={everyPerson} entries={entries} tasks={tasks} allTasks={allTasks} colorOf={colorOf} podNames={podNames} expOf={expOf} details={details} />
+          </div>
+        )}
         {breakdown === "pod" && <ByPod sprints={sprints} pods={pods} entries={entries} tasks={tasks} allTasks={allTasks} colorOf={colorOf} allEntries={allEntries} allSprints={allSprints} people={everyPerson} own={mine !== undefined} />}
         {breakdown === "sprint" && <AcrossSprint sprints={sprints} entries={entries} people={everyPerson} />}
       </section>

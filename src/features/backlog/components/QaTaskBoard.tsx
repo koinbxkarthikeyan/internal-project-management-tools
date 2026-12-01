@@ -5,6 +5,8 @@ import { useStatusFold } from "@/hooks/useStatusFold";
 import ColumnEmpty from "@/components/ui/ColumnEmpty";
 import type { BacklogItemData } from "@/types/backlog";
 import TaskCard from "./TaskCard";
+import AssigneeStack, { assigneePeople } from "@/components/ui/AssigneeStack";
+import { useUsers } from "@/features/users/hooks/useUsers";
 import TaskCardMore from "./TaskCardMore";
 import CreateTicketButton from "./CreateTicketButton";
 import { QA_COLUMNS } from "../qaWorkspace";
@@ -16,7 +18,8 @@ const OPEN_FIRST = ["Testing", "Ready for QA", "Done"];
  * The QA tasks as a board: a column per status (Ready for QA, Testing, Done) with its count and a card per task (id, title, priority, assignee, team, Ticket count). With
  * `onMove` the cards can be dragged to another column (the caller decides whether that move is allowed); a card opens the task's full page.
  */
-export default function QaTaskBoard({ tasks, totals, filtering, onOpen, onMove, assignee, team, reopen, unreadFor, onBell }: { tasks: readonly BacklogItemData[]; /** How many tasks each status has before filtering. */ totals: Record<string, number>; filtering: boolean; onOpen: (task: BacklogItemData) => void; onMove?: (task: BacklogItemData, to: string) => void; assignee: (task: BacklogItemData) => string; team: (task: BacklogItemData) => string; reopen: (task: BacklogItemData) => React.ReactNode; unreadFor: (task: BacklogItemData) => number; onBell: (task: BacklogItemData) => void }) {
+export default function QaTaskBoard({ tasks, totals, filtering, onOpen, onMove, team, reopen, unreadFor, onBell }: { tasks: readonly BacklogItemData[]; /** How many tasks each status has before filtering. */ totals: Record<string, number>; filtering: boolean; onOpen: (task: BacklogItemData) => void; onMove?: (task: BacklogItemData, to: string) => void; team: (task: BacklogItemData) => string; reopen: (task: BacklogItemData) => React.ReactNode; unreadFor: (task: BacklogItemData) => number; onBell: (task: BacklogItemData) => void }) {
+  const users = useUsers();
   const [dragging, setDragging] = useState<string | null>(null);
   // Only one card is open at a time: opening another closes the open one.
   const [openId, setOpenId] = useState<string | null>(null);
@@ -52,10 +55,10 @@ export default function QaTaskBoard({ tasks, totals, filtering, onOpen, onMove, 
                 aria-expanded="false"
                 aria-label={`Show ${col.title}, ${total}`}
                 aria-disabled={fold.isEmpty(col.title) || undefined} {...drop(col)} title={fold.isEmpty(col.title) ? `${col.title}: nothing here` : `Show ${col.title}`}
-                className={`anim-fade-up aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${over === col.status ? "border-accent bg-accent-soft/40 opacity-100!" : ""} flex h-36 w-11 shrink-0 flex-col items-center gap-2 card px-1 py-3 text-sm font-semibold text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent self-stretch`}
+                className={`anim-fade-up aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${over === col.status ? "border-accent bg-accent-soft/40 opacity-100!" : ""} flex h-52 w-11 shrink-0 flex-col items-center gap-2 card px-1 py-3 text-sm font-semibold text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent self-stretch`}
               >
                 <span className="rounded-full bg-hover px-2 py-0.5 text-xs font-medium">{total}</span>
-                <span className="[writing-mode:vertical-rl]">{col.title}</span>
+                <span className="whitespace-nowrap [writing-mode:vertical-rl]">{col.title}</span>
               </button>
             );
         return (
@@ -92,6 +95,7 @@ export default function QaTaskBoard({ tasks, totals, filtering, onOpen, onMove, 
                       onBell={() => onBell(t)}
                       onOpen={() => onOpen(t)}
                       ariaLabel={`Open ${t.title}`}
+                      people={<AssigneeStack passive people={assigneePeople(t.assignees, users)} size={22} />}
                       className={onMove && t.status !== "Done" ? "cursor-grab" : ""} more={<TaskCardMore task={t} />} open={openId === t.id} onOpenChange={(o) => setOpenId(o ? t.id : null)}
                       footer={
                         <>
@@ -100,7 +104,7 @@ export default function QaTaskBoard({ tasks, totals, filtering, onOpen, onMove, 
                         </>
                       }
                     >
-                      <span>{assignee(t) || "Unassigned"}{team(t) ? ` · ${team(t)}` : ""}</span>
+                      {team(t) && <span>{team(t)}</span>}
                     </TaskCard>
                   </li>
                 ))}

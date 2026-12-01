@@ -19,7 +19,7 @@ export default function WorkSidebarSection() {
 
   return (
     <section aria-labelledby="sidebar-work-heading" className="sb-section card-inset p-2">
-      <h2 id="sidebar-work-heading" className="sb-label text-base font-semibold">
+      <h2 id="sidebar-work-heading" className="sb-label font-display text-base font-semibold">
         {isAdmin ? "Work & Team" : "My Work"}
       </h2>
       <p className="sb-label mt-1 text-xs leading-relaxed text-muted">{isAdmin ? "Log your hours and follow the team's work." : "Log your hours against the sprint."}</p>

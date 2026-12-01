@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { REACTIONS } from "@/lib/chatConfig";
-import { TrashIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, TrashIcon } from "@/components/ui/icons";
 import ModalClose from "@/components/ui/ModalClose";
 import type { ChatMessage } from "@/services/messageService";
 import Avatar from "./Avatar";
@@ -83,7 +83,7 @@ function DeleteDialog({ message, who, mine, canEveryone, onChoose, onClose }: { 
           </div>
         </div>
         <footer className="flex justify-end border-t border-border bg-hover/40 px-5 py-3">
-          <button type="button" disabled={busy} onClick={onClose} className="h-9 rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60">Cancel</button>
+          <button type="button" disabled={busy} onClick={onClose} className="h-9 rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
         </footer>
       </div>
     </div>
@@ -205,8 +205,8 @@ export default function MessageList({ messages, myId, nameOf, newFrom = null, ta
                             className="field w-full min-w-[12rem] resize-none px-2 py-1.5 text-sm"
                           />
                           <span className="flex justify-end gap-2 text-xs">
-                            <button type="button" onClick={() => setEditing(null)} className="rounded px-2 py-1 font-medium text-muted hover:bg-border">Cancel</button>
-                            <button type="button" disabled={!editing.draft.trim() || editing.draft.trim() === m.text || !onEdit} onClick={() => onEdit && void onEdit(m, editing.draft.trim()).then(() => setEditing(null), () => undefined)} className="rounded bg-accent px-2 py-1 font-semibold text-accent-foreground disabled:opacity-40">Save</button>
+                            <button type="button" onClick={() => setEditing(null)} className="rounded px-2 py-1 font-medium text-muted hover:bg-border"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
+                            <button type="button" disabled={!editing.draft.trim() || editing.draft.trim() === m.text || !onEdit} onClick={() => onEdit && void onEdit(m, editing.draft.trim()).then(() => setEditing(null), () => undefined)} className="rounded bg-accent px-2 py-1 font-semibold text-accent-foreground disabled:opacity-40"><CheckIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Save</button>
                           </span>
                         </span>
                       ) : (

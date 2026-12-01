@@ -301,6 +301,7 @@ export default function WorkForm({ sprint, pod, tasks, person, editing, today, c
             onClick={onCancelEdit}
             className="h-11 shrink-0 rounded-xl border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"
           >
+            <CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />
             Cancel
           </button>
         )}

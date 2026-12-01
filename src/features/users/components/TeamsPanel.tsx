@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Collapse from "@/components/ui/Collapse";
-import { EditIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, EditIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 import { teamOptions } from "@/lib/auth/teams";
 import { useTeamStore } from "@/stores/teamStore";
 import type { AppUser } from "@/types/auth";
@@ -95,8 +95,8 @@ export default function TeamsPanel({ users }: { users: readonly AppUser[] }) {
                           }}
                           className="field h-8 min-w-0 flex-1 px-2 text-sm"
                         />
-                        <button type="button" onClick={save} disabled={edit.text.trim() === t} className={`${btn} text-accent disabled:cursor-not-allowed disabled:opacity-50`}>Save</button>
-                        <button type="button" onClick={reset} className={`${btn} text-muted`}>Cancel</button>
+                        <button type="button" onClick={save} disabled={edit.text.trim() === t} className={`${btn} text-accent disabled:cursor-not-allowed disabled:opacity-50`}><CheckIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Save</button>
+                        <button type="button" onClick={reset} className={`${btn} text-muted`}><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
                       </div>
                       {rowError && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{rowError}</p>}
                     </div>
@@ -117,7 +117,7 @@ export default function TeamsPanel({ users }: { users: readonly AppUser[] }) {
                           >
                             Delete
                           </button>
-                          <button type="button" onClick={reset} className={`${btn} text-muted`}>Cancel</button>
+                          <button type="button" onClick={reset} className={`${btn} text-muted`}><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
                         </span>
                       </div>
                       {rowError && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{rowError}</p>}

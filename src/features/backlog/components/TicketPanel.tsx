@@ -4,6 +4,7 @@ import ModalClose from "@/components/ui/ModalClose";
 import { useEffect, useRef, useState } from "react";
 import type { BacklogItemData } from "@/types/backlog";
 import { TicketFormFields, useTicketForm } from "./TicketForm";
+import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 
 /**
  * The new-Ticket form as a compact panel at the top of a task's comment section (it floats over the conversation, which stays where it is, and is separate from the message box).
@@ -45,8 +46,8 @@ export default function TicketPanel({ task, onClose, onCreated }: { task: Backlo
           <TicketFormFields task={task} form={form} compact />
         </div>
         <footer className="flex justify-end gap-2 border-t border-border bg-background/60 px-4 py-2.5">
-          <button type="button" onClick={onClose} className="h-9 rounded-lg border border-border bg-surface px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent">Cancel</button>
-          <button type="submit" disabled={!form.canSubmit || saving} className="btn-brand h-9 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Creating…" : "Create Ticket"}</button>
+          <button type="button" onClick={onClose} className="h-9 rounded-lg border border-border bg-surface px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
+          <button type="submit" disabled={!form.canSubmit || saving} className="btn-brand h-9 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">{!saving && <CheckIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />}{saving ? "Saving…" : "Save Ticket"}</button>
         </footer>
       </form>
     </>

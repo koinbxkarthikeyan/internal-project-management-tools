@@ -29,7 +29,7 @@ test("creates a backlog item from the form", async ({ page }) => {
   await form.getByRole("option", { name: "Task", exact: true }).click();
   await form.getByRole("combobox", { name: /Sprint/i }).click();
   await form.getByRole("option", { name: /E2E Sprint/ }).click();
-  await form.getByRole("button", { name: "Create backlog" }).click();
+  await form.getByRole("button", { name: "Save backlog", exact: true }).click();
   await expect(page.getByText("Created E2E created task")).toBeVisible();
 });
 

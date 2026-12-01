@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { EditIcon, TrashIcon } from "@/components/ui/icons";
+import { CheckIcon, CloseIcon, EditIcon, TrashIcon } from "@/components/ui/icons";
 import MultiDatePicker from "@/components/ui/MultiDatePicker";
 import { isWeekend } from "@/features/work/utils";
 
@@ -147,8 +147,8 @@ export default function LeaveEditor({ kind, rows, canEdit, named = false, min, m
                   <input type="date" min={min} max={max} value={editing.date} onChange={(e) => setEditing({ ...editing, date: e.target.value })} onKeyDown={enter(save)} aria-label="Leave date" className={`${input} w-40`} />
                   {!named && <input type="number" min={0.5} max={6} step={0.5} value={editing.hours} onChange={(e) => setEditing({ ...editing, hours: e.target.value })} onKeyDown={enter(save)} placeholder="Hours off" title="Hours off (empty = the whole day)" aria-label="Hours off (empty = the whole day)" className={`${input} w-24 shrink-0`} />}
                   {named && <input value={editing.name} maxLength={80} onChange={(e) => setEditing({ ...editing, name: e.target.value })} onKeyDown={enter(save)} placeholder="Description (optional)" aria-label="Description" className={`${input} min-w-36 flex-1`} />}
-                  <button type="button" onClick={save} disabled={editing.date === r.date && editing.name === (r.name ?? "") && editing.hours === (r.hours ? String(r.hours) : "")} title="Save" className={`${btn} text-accent hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50`}>Save</button>
-                  <button type="button" onClick={reset} className={ghost}>Cancel</button>
+                  <button type="button" onClick={save} disabled={editing.date === r.date && editing.name === (r.name ?? "") && editing.hours === (r.hours ? String(r.hours) : "")} title="Save" className={`${btn} text-accent hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50`}><CheckIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Save</button>
+                  <button type="button" onClick={reset} className={ghost}><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
                 </div>
                 {error && <p role="alert" className="text-xs text-red-600 dark:text-red-300">{error}</p>}
               </li>
@@ -157,7 +157,7 @@ export default function LeaveEditor({ kind, rows, canEdit, named = false, min, m
                 <span className="min-w-0 truncate">Remove {prettyDay(r.date)}?</span>
                 <span className="flex shrink-0 gap-1">
                   <button type="button" onClick={() => (onRemove(r.id), reset())} className={`${btn} text-red-600 hover:bg-hover dark:text-red-300`}>Remove</button>
-                  <button type="button" onClick={reset} className={ghost}>Cancel</button>
+                  <button type="button" onClick={reset} className={ghost}><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
                 </span>
               </li>
             ) : (

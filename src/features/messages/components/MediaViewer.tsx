@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ModalClose from "@/components/ui/ModalClose";
 import { fileUrl } from "@/services/messageService";
 
@@ -13,20 +13,30 @@ export default function MediaViewer({ files, start, onClose }: { files: Viewable
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const file = files[at];
+  const touch = useRef<number | null>(null);
   const to = (n: number) => (setAt(n), setZoom(1), setPan({ x: 0, y: 0 }));
   const zoomBy = (f: number) => setZoom((z) => Math.min(6, Math.max(1, +(z * f).toFixed(2))));
 
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight" && at < files.length - 1) to(at + 1);
-      else if (e.key === "ArrowLeft" && at > 0) to(at - 1);
+      else if (e.key === "ArrowRight" && files.length > 1) to((at + 1) % files.length);
+      else if (e.key === "ArrowLeft" && files.length > 1) to((at - 1 + files.length) % files.length);
       else if (e.key === "+" || e.key === "=") zoomBy(1.25);
       else if (e.key === "-") zoomBy(0.8);
     };
     document.addEventListener("keydown", keys);
     return () => document.removeEventListener("keydown", keys);
   });
+
+  // The page behind stays still while the picture is open.
+  useEffect(() => {
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, []);
 
   const btn = "grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-semibold text-white/90 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40";
   return (
@@ -42,6 +52,15 @@ export default function MediaViewer({ files, start, onClose }: { files: Viewable
       <div
         className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
         onWheel={(e) => zoomBy(e.deltaY < 0 ? 1.15 : 0.87)}
+        // A swipe left or right (when the picture is not zoomed) steps to the next or the previous one.
+        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          const from = touch.current;
+          touch.current = null;
+          if (from === null || zoom > 1 || files.length < 2) return;
+          const dx = e.changedTouches[0].clientX - from;
+          if (Math.abs(dx) > 50) to(dx < 0 ? (at + 1) % files.length : (at - 1 + files.length) % files.length);
+        }}
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,8 +79,8 @@ export default function MediaViewer({ files, start, onClose }: { files: Viewable
             window.addEventListener("pointerup", up);
           }}
         />
-        {at > 0 && <button type="button" onClick={() => to(at - 1)} aria-label="Previous picture" className={`${btn} absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 text-xl`}>‹</button>}
-        {at < files.length - 1 && <button type="button" onClick={() => to(at + 1)} aria-label="Next picture" className={`${btn} absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-xl`}>›</button>}
+        {files.length > 1 && <button type="button" onClick={() => to((at - 1 + files.length) % files.length)} aria-label="Previous picture" className={`${btn} absolute left-3 top-1/2 -translate-y-1/2 bg-black/40 text-xl`}>‹</button>}
+        {files.length > 1 && <button type="button" onClick={() => to((at + 1) % files.length)} aria-label="Next picture" className={`${btn} absolute right-3 top-1/2 -translate-y-1/2 bg-black/40 text-xl`}>›</button>}
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import { SprintName } from "@/components/ui/NameWithIcon";
+import AssigneeStack, { assigneePeople } from "@/components/ui/AssigneeStack";
+import { useUsers } from "@/features/users/hooks/useUsers";
 import { useRef, useState } from "react";
 import { useStatusFold } from "@/hooks/useStatusFold";
 import { StatusBadge } from "@/components/ui/Badge";
@@ -30,6 +32,7 @@ const OPEN_FIRST = ["In Progress", "To Do", "Ready for QA", "Testing", "Done"];
  * an open Ticket for them an amber edge. A card opens the task's own page, like a row does.
  */
 export default function MyTaskBoard({ tasks, isMine, openTicketsFor, unreadFor, onBell, onOpen, canDrag, onMove, canDrop }: { /** A card of a task this person may change the status of can be dragged; `onMove` is told the task and the status of the column it was dropped on (it checks the move and asks for the comment). */ canDrag?: (task: BacklogItemData) => boolean; onMove?: (task: BacklogItemData, to: Status) => void; /** Whether the dragged task may be dropped on a column with this status; a column that says no does not light up and refuses the drop. */ canDrop?: (task: BacklogItemData, to: Status) => boolean; tasks: readonly BacklogItemData[]; isMine: (task: BacklogItemData) => boolean; /** How many open Tickets assigned to me a task has (it gets the amber edge). */ openTicketsFor: (task: BacklogItemData) => number; /** How many unread notices there are about a task (or my Tickets under it). */ unreadFor: (task: BacklogItemData) => number; /** Opens the latest unread notice about a task (marking it read). */ onBell: (task: BacklogItemData) => void; onOpen: (task: BacklogItemData) => void }) {
+  const users = useUsers();
   const [dragging, setDragging] = useState<string | null>(null);
   // Only one card is open at a time: opening another closes the open one.
   const [openId, setOpenId] = useState<string | null>(null);
@@ -69,10 +72,10 @@ export default function MyTaskBoard({ tasks, isMine, openTicketsFor, unreadFor, 
                 aria-expanded="false"
                 aria-label={`Show ${col.title}, ${cards.length}`}
                 aria-disabled={fold.isEmpty(col.title) || undefined} {...drop(col)} title={fold.isEmpty(col.title) ? `${col.title}: nothing here` : `Show ${col.title}`}
-                className={`anim-fade-up aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${over === col.title ? "border-accent bg-accent-soft/40 opacity-100!" : ""} flex h-36 w-11 shrink-0 flex-col items-center gap-2 card px-1 py-3 text-sm font-semibold text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent self-stretch`}
+                className={`anim-fade-up aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${over === col.title ? "border-accent bg-accent-soft/40 opacity-100!" : ""} flex h-52 w-11 shrink-0 flex-col items-center gap-2 card px-1 py-3 text-sm font-semibold text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent self-stretch`}
               >
                 <span className="rounded-full bg-hover px-2 py-0.5 text-xs font-medium">{cards.length}</span>
-                <span className="[writing-mode:vertical-rl]">{col.title}</span>
+                <span className="whitespace-nowrap [writing-mode:vertical-rl]">{col.title}</span>
               </button>
             );
         return (
@@ -107,6 +110,7 @@ export default function MyTaskBoard({ tasks, isMine, openTicketsFor, unreadFor, 
                       unread={unreadFor(t)}
                       onBell={() => onBell(t)}
                       tall
+                      people={<AssigneeStack passive people={assigneePeople(t.assignees, users)} size={22} />}
                       more={<TaskCardMore task={t} />} open={openId === t.id} onOpenChange={(o) => setOpenId(o ? t.id : null)}
                       className={onMove && canDrag?.(t) ? "cursor-grab" : ""}
                       onOpen={() => onOpen(t)}

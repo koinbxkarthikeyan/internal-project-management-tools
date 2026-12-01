@@ -23,12 +23,12 @@ export default function BacklogSummary({ items, partialTotal }: BacklogSummaryPr
 
   return (
     <section aria-label="Backlog summary">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+      <dl className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border border-border sm:grid-cols-4 xl:grid-cols-7 xl:divide-y-0">
         {stats.map((s, i) => (
           <div
             key={s.label}
             style={{ "--i": i } as CSSProperties}
-            className="anim-fade-up card p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md"
+            className="anim-fade-up px-3 py-2"
           >
             <dt className="flex items-center gap-1.5 text-xs font-medium text-muted">
               {s.icon ? (
@@ -40,7 +40,7 @@ export default function BacklogSummary({ items, partialTotal }: BacklogSummaryPr
               )}
               {s.label}
             </dt>
-            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${s.tone}`}>{s.value}</dd>
+            <dd className={`text-lg font-semibold leading-tight tabular-nums ${s.tone}`}>{s.value}</dd>
           </div>
         ))}
       </dl>

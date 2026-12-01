@@ -44,7 +44,7 @@ export default function CommentImages({ images }: { images: readonly CommentImag
           </li>
         ))}
       </ul>
-      {open && <Lightbox image={open} onClose={() => setOpen(null)} />}
+      {open && <Lightbox images={shown} current={open} onClose={() => setOpen(null)} />}
     </>
   );
 }

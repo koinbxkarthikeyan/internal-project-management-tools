@@ -1,6 +1,6 @@
 "use client";
 
-import ModalClose from "@/components/ui/ModalClose";
+import ImageGallery, { type GalleryItem } from "@/components/ui/ImageGallery";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { getErrorMessage } from "@/lib/apiClient";
@@ -10,29 +10,12 @@ import { FORMATS_TEXT, IMAGE_ACCEPT, MAX_IMAGES, addAttachments, optimizeImages,
 
 export type Shown = Attachment & { url?: string };
 
-/** One image at a large size over the page; Escape or a click outside closes it. */
-export function Lightbox({ image, onClose }: { image: Shown; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-label={image.name}
-      onClose={(e) => e.target === e.currentTarget && onClose()}
-      onClick={(e) => e.target === ref.current && ref.current?.close()}
-      className="m-auto max-h-[94dvh] max-w-[94vw] overflow-hidden card p-0 text-foreground shadow-modal backdrop:bg-black/80"
-    >
-      <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-2 text-sm">
-        <p className="min-w-0 truncate font-medium">{image.name} <span className="font-normal text-muted">· {sizeText(image.size)}{image.originalSize > image.size ? ` (optimized from ${sizeText(image.originalSize)})` : ""}</span></p>
-        <ModalClose onClick={() => ref.current?.close()} />
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {image.url && <img src={image.url} alt={image.name} className="max-h-[calc(94dvh-3rem)] max-w-[94vw] object-contain" />}
-    </dialog>
-  );
+/** The Ticket's pictures in the gallery, opened at `current`: Previous / Next (or ← →) step through the ones that can be shown, Esc or a click outside closes it. */
+export function Lightbox({ images, current, onClose }: { images: readonly Shown[]; current: Shown; onClose: () => void }) {
+  const list = images.filter((i) => i.url);
+  const [at, setAt] = useState(Math.max(0, list.findIndex((i) => i.id === current.id)));
+  const items: GalleryItem[] = list.map((i) => ({ src: i.url!, name: i.name, caption: `${sizeText(i.size)}${i.originalSize > i.size ? ` (optimized from ${sizeText(i.originalSize)})` : ""}` }));
+  return <ImageGallery items={items} index={at} onIndex={setAt} onClose={onClose} />;
 }
 
 /**
@@ -133,7 +116,7 @@ export default function TicketAttachments({ ticketCode, canEdit }: { ticketCode:
           ))}
         </ul>
       )}
-      {open && <Lightbox image={open} onClose={() => setOpen(null)} />}
+      {open && <Lightbox images={images ?? []} current={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SearchableSelect } from "@/components/ui/FormControls";
-import { SendIcon } from "@/components/ui/icons";
+import { CloseIcon, SendIcon } from "@/components/ui/icons";
 import { getErrorMessage } from "@/lib/apiClient";
 import { CHAT_LIMITS, CODE_LANGUAGES, EXTENSIONS, checkFile, sizeText, type FileKind } from "@/lib/chatConfig";
 import * as chat from "@/services/messageService";
@@ -409,7 +409,7 @@ export default function Composer({ label, convKey, people = [], reply, onCancelR
         </div>
       )}
 
-      <div className="relative flex flex-col rounded-2xl border border-border bg-background shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_15%,transparent)]">
+      <div className="relative flex flex-col rounded-2xl border border-border bg-background shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:shadow-[0_0_0_1px_var(--accent)]">
       {/* The files chosen, inside the box above the toolbar: what they are, how big, a way to take each out, and the upload's progress. */}
       {pending.length > 0 && (pending[0].kind === "image" || pending[0].kind === "video") && (
         // Pictures and videos: a grid of small tiles, so ten of them take two rows, not ten. Click a tile to view it; ✕ takes it out; a bar shows its upload.
@@ -486,7 +486,7 @@ export default function Composer({ label, convKey, people = [], reply, onCancelR
               <span className="hidden text-[10px] text-muted @md:inline">{code.text.length}/{CHAT_LIMITS.codeChars} · Tab indents · Ctrl+Enter sends</span>
               <span className="flex gap-1">
                 <button type="button" onClick={() => setCodePreview(!codePreview)} aria-pressed={codePreview} disabled={!code.text.trim()} className={`rounded px-2 py-0.5 text-xs font-medium hover:bg-hover disabled:opacity-40 ${codePreview ? "border-border bg-hover text-teal-600" : "text-accent"}`}>{codePreview ? "Edit" : "View"}</button>
-              <button type="button" onClick={() => (setCode(null), setCodePreview(false))} className="rounded px-2 py-0.5 text-xs font-medium text-muted hover:bg-hover hover:text-foreground">Cancel</button>
+              <button type="button" onClick={() => (setCode(null), setCodePreview(false))} className="rounded px-2 py-0.5 text-xs font-medium text-muted hover:bg-hover hover:text-foreground"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
               </span>
             </div>
             {codePreview ? (
@@ -541,7 +541,7 @@ export default function Composer({ label, convKey, people = [], reply, onCancelR
                 <span className="hidden min-w-0 flex-1 truncate text-xs text-muted @md:inline">{voice.state === "recording" ? "Recording…" : "Paused"} · up to {Math.round(CHAT_LIMITS.voiceSeconds / 60)} min</span>
                 <span className="ml-auto flex shrink-0 gap-2">
                   <button type="button" onClick={pauseResume} className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover">{voice.state === "recording" ? "Pause" : "Resume"}</button>
-                  <button type="button" onClick={cancelVoice} className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover">Cancel</button>
+                  <button type="button" onClick={cancelVoice} className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
                   <button type="button" onClick={stopRecording} className="btn-brand rounded-lg px-3 py-1.5 text-xs font-semibold">Stop</button>
                 </span>
               </>

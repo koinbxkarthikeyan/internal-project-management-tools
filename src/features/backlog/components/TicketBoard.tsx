@@ -70,10 +70,10 @@ const [dragging, setDragging] = useState<string | null>(null);
                 aria-expanded="false"
                 aria-label={`Show ${col.title}, ${cards.length}`}
                 aria-disabled={fold.isEmpty(col.title) || undefined} {...drop(col)} title={fold.isEmpty(col.title) ? `${col.title}: nothing here` : `Show ${col.title}`}
-                className={`anim-fade-up aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${over === col.title ? "border-accent bg-accent-soft/40 opacity-100!" : ""} flex h-36 w-11 shrink-0 flex-col items-center gap-2 card px-1 py-3 text-sm font-semibold text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent self-stretch`}
+                className={`anim-fade-up aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${over === col.title ? "border-accent bg-accent-soft/40 opacity-100!" : ""} flex h-52 w-11 shrink-0 flex-col items-center gap-2 card px-1 py-3 text-sm font-semibold text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent self-stretch`}
               >
                 <span className="rounded-full bg-hover px-2 py-0.5 text-xs font-medium">{cards.length}</span>
-                <span className="[writing-mode:vertical-rl]">{col.title}</span>
+                <span className="whitespace-nowrap [writing-mode:vertical-rl]">{col.title}</span>
               </button>
             );
           return (

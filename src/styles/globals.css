@@ -99,6 +99,7 @@
   --shadow-modal: var(--elev-modal);
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-sora), var(--font-plex-sans);
 }
 
 body {
@@ -106,6 +107,11 @@ body {
   color: var(--foreground);
   font-family: var(--font-plex-sans);
 }
+
+/* Headings of cards, panels, sections and windows use the display font (page titles and the greeting set it themselves); body text stays IBM Plex Sans. */
+:where(main, dialog, .card) :is(h2, h3) { font-family: var(--font-display); }
+/* Buttons use it too (browsers do not pass the page font on to buttons, so it is set here). Text boxes keep IBM Plex Sans. */
+:where(button, .btn, [role="button"]) { font-family: var(--font-display); }
 
 /* ------------------------------------------------------------------ */
 /* Motion system: the timing standards, as tokens (see the table in    */
@@ -531,7 +537,7 @@ textarea[data-missing] {
 .field:focus-visible {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 .field:disabled,
 .field[readonly] {
@@ -546,7 +552,7 @@ textarea[data-missing] {
 }
 .field[aria-invalid="true"]:focus,
 .field.border-red-500:focus {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 20%, transparent);
+  box-shadow: 0 0 0 1px var(--danger);
 }
 /* A field whose complete value passed its check (sign-in email and password): the success colour, only ever when it isn't invalid. */
 .field[data-valid="true"]:not([aria-invalid="true"]),
@@ -558,7 +564,7 @@ textarea[data-missing] {
   background-color: color-mix(in srgb, var(--success) 7%, var(--surface));
 }
 .field[data-valid="true"]:not([aria-invalid="true"]):focus {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 20%, transparent);
+  box-shadow: 0 0 0 1px var(--success);
 }
 
 /* The one error message under a field, as on the reference: a rounded red-bordered box with an alert icon. */
@@ -604,9 +610,19 @@ button[class*="hover:bg-hover"]:not(:disabled):hover {
   background-color: rgba(128, 128, 128, 0.2); /* eased by the shared button transition above (150ms ease-out, 100ms while pressed) */
 }
 /* Fallbacks that never override a component's own rules (zero specificity): a visible keyboard focus ring and a clear disabled cursor. */
-:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(button, a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+:where(input:not([class*="border"], .field), select:not([class*="border"], .field), textarea:not([class*="border"], .field)):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Text boxes that have a border of their own (borderless ones sit in a wrapper that shows the focus) get one focus look everywhere, the same as .field: an accent border and one thin line (never an outline on top of a border, which showed as a double ring). */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])[class*="border"], select[class*="border"], textarea[class*="border"]):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 :where(button):disabled {
   cursor: not-allowed;

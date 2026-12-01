@@ -16,7 +16,7 @@ export default function EditOwnerDrawer({ owner, onClose }: EditOwnerDrawerProps
   return (
     <OwnerFormDrawer
       heading="Edit owner"
-      submitLabel="Save owner"
+      submitLabel="Save Owner"
       editing
       showRole={false} // same two fields as Create owner (Name, Team); the saved role is kept as it is
       initialName={owner}

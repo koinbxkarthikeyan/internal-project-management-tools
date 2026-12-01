@@ -22,6 +22,7 @@ import DataBackupCard from "./DataBackupCard";
 import PasswordChangeNotice from "./PasswordChangeNotice";
 import SettingsCard from "./SettingsCard";
 import ThemeChoice from "./ThemeChoice";
+import { CloseIcon } from "@/components/ui/icons";
 
 const NEEDS_NEW = `Enter your new password (at least ${MIN_PASSWORD_LENGTH} characters) first.`;
 const NEEDS_CURRENT = `Enter your current password (at least ${MIN_PASSWORD_LENGTH} characters) first.`;
@@ -177,6 +178,7 @@ export default function SettingsPage() {
                   disabled={savingName || !nameChanged}
                   className={cancelClass}
                 >
+                  <CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />
                   Cancel
                 </button>
                 </DisabledTip>

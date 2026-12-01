@@ -114,6 +114,7 @@ export default function EditBacklogDrawer({ item, onSave, onClose }: EditBacklog
 
   return (
     <BacklogDrawer
+      side
       mode="Edit"
       subtitle="Update this task's details, status and people."
       heading={
@@ -123,7 +124,7 @@ export default function EditBacklogDrawer({ item, onSave, onClose }: EditBacklog
           {statusLabel(base.status)}
         </span>
       }
-      submitLabel="Save changes"
+      submitLabel="Save backlog"
       canSubmit={changedFields}
       onSubmit={submit}
       onClose={onClose}

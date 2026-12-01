@@ -67,6 +67,13 @@ export const CheckCircleIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const UserIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+  </Icon>
+);
+
 export const UsersIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="9" cy="8" r="3.5" />
@@ -253,5 +260,42 @@ export const FilterIcon = (p: IconProps) => (
 export const ChatIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z" />
+  </Icon>
+);
+
+/** An open book: the Guide. */
+export const BookIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 6.5C10.5 5.3 8.4 4.7 5 4.7v13.6c3.4 0 5.5.6 7 1.8 1.5-1.2 3.6-1.8 7-1.8V4.7c-3.4 0-5.5.6-7 1.8Z" />
+    <path d="M12 6.5v13.6" />
+  </Icon>
+);
+
+/** An arrow passing a task over to the next stage (to a bar): "Hand to QA". */
+export const HandOverIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.5 12h11" />
+    <path d="m10.5 7.5 4.5 4.5-4.5 4.5" />
+    <path d="M19.5 5v14" />
+  </Icon>
+);
+
+/** Arrow up / down (a line with a head): the floating scroll button. */
+export const ChevronUpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m18 15-6-6-6 6" />
+  </Icon>
+);
+
+export const ArrowUpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m5 12 7-7 7 7" />
+    <path d="M12 19V5" />
+  </Icon>
+);
+export const ArrowDownIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 5v14" />
+    <path d="m19 12-7 7-7-7" />
   </Icon>
 );

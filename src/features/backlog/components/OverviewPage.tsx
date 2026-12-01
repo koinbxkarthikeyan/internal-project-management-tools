@@ -16,7 +16,7 @@ import GettingStarted from "./GettingStarted";
 function Breakdown({ title, rows }: { title: string; rows: { label: string; value: number }[] }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <section className="anim-fade-up card p-5">
+    <section className="anim-fade-up border-t border-border pt-3">
       <h2 className="text-sm font-semibold">{title}</h2>
       {rows.every((r) => r.value === 0) ? (
         <EmptyState compact title="No data yet" description="Add backlog items to see this breakdown." />
@@ -54,7 +54,7 @@ export default function OverviewPage({ tabs }: { /** Shown in the page header (a
       <GettingStarted />
       <BacklogSummary items={items} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-x-6 gap-y-5 lg:grid-cols-2">
         <Breakdown
           title="By status"
           rows={STATUSES.map((s) => ({ label: statusLabel(s), value: items.filter((i) => i.status === s).length }))}
@@ -65,8 +65,8 @@ export default function OverviewPage({ tabs }: { /** Shown in the page header (a
         />
       </div>
 
-      <section style={{ "--i": 3 } as CSSProperties} className="anim-fade-up overflow-hidden card">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3">
+      <section style={{ "--i": 3 } as CSSProperties} className="anim-fade-up border-t border-border pt-3">
+        <div className="flex items-center justify-between pb-2">
           <h2 className="text-sm font-semibold">Upcoming Expected ETAs</h2>
           <Link href="/all-items" className="text-sm text-accent hover:underline">
             View all items
@@ -75,9 +75,9 @@ export default function OverviewPage({ tabs }: { /** Shown in the page header (a
         {upcoming.length === 0 && (
           <EmptyState compact title="No upcoming Expected ETAs" description="Items with an Expected ETA will appear here." />
         )}
-        <ul className="divide-y divide-border">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
           {upcoming.map((i) => (
-            <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+            <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
               <div className="min-w-0 flex-1 basis-56">
                 <p className="truncate text-sm font-medium">{i.title}</p>
                 <p className="text-xs text-muted"><PersonLabel kind="owner" name={i.owner} size={16} className="gap-1.5" /></p>

@@ -17,7 +17,7 @@ import { DisabledTip } from "@/components/ui/DisabledTip";
 import RailTip from "@/components/ui/RailTip";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useBacklog } from "../context/BacklogContext";
-import { BACKLOG_NAV_ITEMS, type BacklogNavId } from "@/constants/backlog-sidebar";
+import { BACKLOG_NAV_ITEMS, OWNERS_NAV_ITEM, type BacklogNavId } from "@/constants/backlog-sidebar";
 import { NAV_ITEMS } from "@/constants/navigation";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -32,6 +32,7 @@ const BACKLOG_ICONS: Record<BacklogNavId, IconType> = {
 };
 
 const WORKSPACE_ICONS: Record<string, IconType> = {
+  "/owners-sprints": UsersIcon,
   "/users": UsersIcon,
   "/bulk-upload": UploadIcon,
   "/settings": SettingsIcon,
@@ -57,15 +58,16 @@ function ActiveIndicator() {
 }
 
 type BacklogNavigationProps = {
-  /** Rendered between the Backlog group and the Workspace group. */
+  /** Rendered between the Backlog group and the Manage group (Owners, Team Members, Bulk Upload). */
   between?: ReactNode;
 };
 
 export default function BacklogNavigation({ between }: BacklogNavigationProps) {
   const pathname = usePathname();
   const { status, items, itemsPaging, activeSprint } = useBacklog();
-  const { isAdmin } = useAuth();
-  const workspaceItems = NAV_ITEMS.filter((item) => (item.href === "/users" || item.href === "/bulk-upload") && isAdmin);
+  const { isAdmin, restricted } = useAuth();
+  // Manage: Owners (whoever sees the Backlog pages), then Team Members and Bulk Upload (admins).
+  const workspaceItems = [...(restricted ? [] : [OWNERS_NAV_ITEM]), ...NAV_ITEMS.filter((item) => (item.href === "/users" || item.href === "/bulk-upload") && isAdmin)];
   const completed = items.filter((i) => i.status === "Done").length;
   const inQa = items.filter((i) => i.status === "Ready for QA" || i.status === "Testing").length;
   // The numbers in the menu are for the running sprint's tasks and the Backlog tasks (no planned, paused, closed or earlier sprints). Whether a list is empty (and so can't be opened)
@@ -82,8 +84,8 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-2">
       <div className="sb-group">
-        <p id="sidebar-backlog-nav" className="sb-label mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
-          Backlog
+        <p id="sidebar-backlog-nav" className="sb-label mb-2 px-3 font-display text-xs font-medium uppercase tracking-wide text-muted">
+          Planning
         </p>
         <ul aria-labelledby="sidebar-backlog-nav" className="flex flex-col gap-1">
           {BACKLOG_NAV_ITEMS.map(({ id, label, href }) => {
@@ -134,15 +136,16 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
       {/* Only Users is listed here (Admins only); Dashboard, Projects and Settings keep their pages but have no menu item. */}
       {workspaceItems.length > 0 && (
       <div className="sb-group">
-        <p className="sb-label mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
-          Workspace
+        <p className="sb-label mb-2 px-3 font-display text-xs font-medium uppercase tracking-wide text-muted">
+          Manage
         </p>
         <ul className="flex flex-col gap-1">
           {workspaceItems.map(({ href, label }) => {
             const Icon = WORKSPACE_ICONS[href];
             const active = isActive(pathname, href);
             return (
-              <li key={href}>
+              // Bulk Upload is a wide spreadsheet: it is left out of the menu on a phone and a tablet.
+              <li key={href} className={href === "/bulk-upload" ? "max-lg:hidden" : undefined}>
                 <RailTip label={label}>
                 <Link
                   href={href}

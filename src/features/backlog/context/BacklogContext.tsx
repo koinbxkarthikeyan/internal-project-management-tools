@@ -57,7 +57,7 @@ type BacklogContextValue = {
   hideItem: (id: string) => Promise<boolean>;
   restoreItem: (id: string) => Promise<boolean>;
 
-  /** Owner names (shared by the Owner dropdowns, filters and Owners & sprints). */
+  /** Owner names (shared by the Owner dropdowns, filters and the Owners page). */
   owners: string[];
   /** Full owner records, including each one's role. */
   ownerRecords: Owner[];

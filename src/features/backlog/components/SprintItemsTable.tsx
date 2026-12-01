@@ -3,6 +3,8 @@
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useHoverTip } from "@/components/ui/HoverTip";
 import PersonLabel from "@/components/ui/PersonLabel";
+import AssigneeStack, { assigneePeople } from "@/components/ui/AssigneeStack";
+import { useUsers } from "@/features/users/hooks/useUsers";
 import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
 import type { BacklogItemData } from "@/types/backlog";
 import { formatDeadline } from "../utils";
@@ -53,6 +55,7 @@ function TaskGrip({ kind }: { kind: GripKind }) {
 
 /** The tasks of one sprint as a table (Title, Type, Priority, Status, Owner, Deadline). Click a row to open it. */
 export default function SprintItemsTable({ items, onOpen, onView, onStep, onDropRow, onDragItem, draggingId, readOnly = false, carryNote }: SprintItemsTableProps) {
+  const users = useUsers();
   // Where a dragged row would land: before or after the row under the pointer (this list only).
   const [hover, setHover] = useState<{ id: string; after: boolean } | null>(null);
   const dragTip = useHoverTip();
@@ -71,7 +74,7 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
     // About 10 rows are visible; the rest scroll inside the table, with the header kept in view.
     <div className="rt-box"><div className="table-scroll" style={{ "--row-h": "3.1rem" } as CSSProperties}>
       {dragTip.bubble}
-      <table className="rt w-full min-w-[44rem] text-sm">
+      <table className="rt w-full min-w-[50rem] text-sm">
         <caption className="sr-only">Tasks in this sprint</caption>
         <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-border bg-background/60 text-xs font-medium uppercase tracking-wide text-muted">
@@ -80,6 +83,7 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
             <th scope="col" className={head}>Priority</th>
             <th scope="col" className={head}>Status</th>
             <th scope="col" className={head}>Owner</th>
+            <th scope="col" className={head}>Assigned To</th>
             <th scope="col" className={head}>Expected ETA</th>
             {onView && <th scope="col" className={`${head} text-right`}>Action</th>}
           </tr>
@@ -153,6 +157,9 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
               </td>
               <td data-label="Owner" className="px-4 py-2">
                 <PersonLabel kind="owner" name={item.owner} />
+              </td>
+              <td data-label="Assigned To" className="px-4 py-2 text-sm">
+                <AssigneeStack passive people={assigneePeople(item.assignees, users)} size={24} />
               </td>
               <td data-label="Expected ETA" className="whitespace-nowrap px-4 py-2 text-muted">
                 <time dateTime={item.deadline}>{formatDeadline(item.deadline)}</time>

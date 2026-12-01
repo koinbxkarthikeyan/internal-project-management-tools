@@ -1,7 +1,7 @@
 "use client";
 
 import LoadingLabel from "./LoadingLabel";
-import { ArrowRightIcon, LockIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, CloseIcon, LockIcon } from "@/components/ui/icons";
 import { useEffect, useState, type FormEvent } from "react";
 import { DisabledTip } from "@/components/ui/DisabledTip";
 import { PasswordField } from "@/components/ui/PasswordField";
@@ -69,7 +69,7 @@ export default function PasswordStep({ email, onChangeEmail }: PasswordStepProps
             </p>
           </div>
         </div>
-        <button type="button" onClick={() => (withdrawSignIn(waiting.requestId), setWaiting(null))} className="btn btn-secondary w-full">Cancel</button>
+        <button type="button" onClick={() => (withdrawSignIn(waiting.requestId), setWaiting(null))} className="btn btn-secondary w-full"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
       </div>
     );
   }

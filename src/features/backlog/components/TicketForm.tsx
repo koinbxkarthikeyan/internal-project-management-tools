@@ -5,6 +5,7 @@ import { SelectField, TextField } from "@/components/ui/FormControls";
 import { useToast } from "@/components/ui/Toast";
 import { PRIORITIES } from "@/constants/backlog-options";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { isBuilderTeam } from "@/lib/auth/qaTeam";
 import { useUsers } from "@/features/users/hooks/useUsers";
 import { getErrorMessage } from "@/lib/apiClient";
 import * as backlogService from "@/services/backlogService";
@@ -17,9 +18,11 @@ import CommentBox, { EMPTY_DRAFT, mentionedIn, type CommentDraft } from "@/featu
 export function useTicketForm(task: BacklogItemData, onCreated: (ticket: BacklogItemData) => void) {
   const toast = useToast();
   const users = useUsers();
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<Priority>("Not set");
-  const [assignee, setAssignee] = useState("");
+  // A person from a team that builds the work (not QA, Product or Marketing) starts as the Ticket's assignee: their own Ticket is usually theirs to do. They can change it.
+  const [assignee, setAssignee] = useState(() => (user && isBuilderTeam(user.team) ? `${user.name}, ` : ""));
   // A Ticket can have several assignees (names separated by commas); their teams are listed under the field.
   const assigneeTeam = [...new Set(assigneeNames(assignee).map((n) => users.find((u) => u.name.toLowerCase() === n.toLowerCase())?.team).filter((t): t is string => !!t))].join(", ");
   // The description takes @mentions and images (previewed, removable), like a message.

@@ -7,6 +7,7 @@ import { statusLabel } from "@/constants/backlog-options";
 import { getErrorMessage } from "@/lib/apiClient";
 import * as backlogService from "@/services/backlogService";
 import type { BacklogItemData, Status } from "@/types/backlog";
+import { CloseIcon } from "@/components/ui/icons";
 
 /** What a completed Ticket can be reopened to. The same three for everyone who may reopen. */
 export const TICKET_REOPEN_STATUSES: Status[] = ["Open", "In progress", "Testing"];
@@ -73,7 +74,7 @@ export default function ReopenDialog({ item, onClose, onReopened }: { item: Back
         <TextAreaField label="Reason (optional)" rows={3} value={details} onChange={setDetails} placeholder="What needs correcting?" />
         <p className="-mt-2 text-xs text-muted">Who reopened it, when, and the old and new status are recorded in its history either way.</p>
         <footer className="flex justify-end gap-2">
-          <button type="button" onClick={() => ref.current?.close()} className="h-10 rounded-lg border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent">Cancel</button>
+          <button type="button" onClick={() => ref.current?.close()} className="h-10 rounded-lg border border-border px-4 text-sm hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"><CloseIcon width={14} height={14} className="mr-1.5 inline-block shrink-0 align-[-2px]" aria-hidden="true" />Cancel</button>
           <button type="button" onClick={() => void reopen()} disabled={busy} className="btn-brand h-10 rounded-lg px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">
             {busy ? "Reopening…" : isTicket ? `Reopen to ${statusLabel(status)}` : "Reopen"}
           </button>

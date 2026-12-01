@@ -248,7 +248,7 @@ export default function WorkPage() {
     const ok = editing ? await work.updateEntry(editing.id, input) : await work.addEntry(input);
     if (ok) {
       toast.show(editing ? "Changes saved" : "Added to your sprint");
-      if (editing) setKindPick(null); // back to the kind that matches the Team
+      setKindPick(null); // back to the kind that matches the Team, after every entry
       setEditing(null);
       setSelection(null);
       setOtherWork(false);
