@@ -1,6 +1,9 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import EmptyState from "@/components/ui/EmptyState";
 import type { BacklogItemData } from "@/types/backlog";
+import { GroupItem } from "@/components/ui/GroupRow";
+import { useUsers } from "@/features/users/hooks/useUsers";
+import { groupByTeam, type GroupMode } from "../teamGroups";
 import BacklogItem, { ROW_GRID, type BacklogItemActions } from "./BacklogItem";
 
 type BacklogListProps = {
@@ -18,11 +21,14 @@ type BacklogListProps = {
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
+  /** Lists the rows under their team's heading (a task with people from two teams is under both). */
+  groupBy?: GroupMode;
 };
 
 const COLUMNS = ["Title", "Type", "Priority", "Status", "Sprint", "Owner", "Assignee", "Expected ETA", "Actions"];
 
-export default function BacklogList({ items, total, actions, leavingIds, emptyTitle = "No items yet", emptyMessage, header, hasMore = false, loadingMore = false, onLoadMore }: BacklogListProps) {
+export default function BacklogList({ items, total, actions, leavingIds, emptyTitle = "No items yet", emptyMessage, header, hasMore = false, loadingMore = false, onLoadMore, groupBy = "" }: BacklogListProps) {
+  const users = useUsers();
   const scroller = useRef<HTMLUListElement>(null);
   const end = useRef<HTMLLIElement>(null);
   // The end of the list comes into view (by scrolling, or because the rows do not fill the table): ask for the next page, once, and only if none is already loading.
@@ -58,15 +64,13 @@ export default function BacklogList({ items, total, actions, leavingIds, emptyTi
         )
       ) : (
         <ul ref={scroller} className="table-scroll divide-y divide-border" style={{ "--row-h": "3.1rem", "--head-h": "0rem" } as CSSProperties}>
-          {items.map((item, index) => (
-            <BacklogItem
-              key={item.id}
-              item={item}
-              actions={actions}
-              index={index}
-              leaving={leavingIds?.has(item.id)}
-            />
-          ))}
+          {(groupBy ? groupByTeam(items, groupBy, users).flatMap((g) => [{ key: `g:${g.team}`, head: g }, ...g.items.map((item) => ({ key: `${g.team}:${item.id}`, item }))]) : items.map((item) => ({ key: item.id, item }))).map((r, index) =>
+            "head" in r ? (
+              <GroupItem key={r.key} team={r.head.team} count={r.head.items.length} />
+            ) : (
+              <BacklogItem key={r.key} item={r.item} actions={actions} index={index} leaving={leavingIds?.has(r.item.id)} />
+            ),
+          )}
           {(hasMore || loadingMore) && (
             <li ref={end} className="flex items-center justify-center gap-2 px-4 py-3 text-xs text-muted" aria-live="polite">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent" aria-hidden="true" />

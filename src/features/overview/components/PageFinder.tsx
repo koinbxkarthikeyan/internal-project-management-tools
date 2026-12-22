@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SearchIcon, StarIcon } from "@/components/ui/icons";
 import { usePagesStore } from "@/stores/pagesStore";
 import { usePageList, type PageLink } from "../pageList";
 
-/** The top of the Overview: a search for any page (Ctrl+K), the pages pinned with the star, and the ones opened last. */
-export default function PageFinder() {
+/** The top of the Overview: a search for any page (Ctrl+K), the pages pinned with the star, and the ones opened last. `before` (the greeting banner) and the whole card (search, Pinned, Recent) stay at the top of the page together while the rest scrolls; below the phone top bar on small screens. */
+export default function PageFinder({ before }: { before?: ReactNode } = {}) {
   const router = useRouter();
   const pages = usePageList();
   const pinned = usePagesStore((s) => s.pinned);
@@ -38,6 +38,8 @@ export default function PageFinder() {
   };
 
   return (
+    <div className="sticky top-14 z-20 flex flex-col gap-3 bg-background pb-2 lg:top-0">
+    {before}
     <section aria-label="Find a page" className="rounded-2xl border border-border bg-surface">
       <div className="relative p-3">
         <div className="flex items-center gap-3 rounded-xl border border-border bg-background/60 px-4 py-2.5 focus-within:border-accent">
@@ -129,5 +131,6 @@ export default function PageFinder() {
       </div>
 
     </section>
+    </div>
   );
 }

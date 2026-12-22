@@ -83,7 +83,7 @@ export default function BacklogPage() {
   }, [inView, filters]);
   // The table is that, narrowed to the chosen status. The status cards count the tasks that match every other filter, so a card always says how many rows its status would show.
   const visible = useMemo(() => (filters.status ? matching.filter((i) => i.status === filters.status) : matching), [matching, filters.status]);
-  const otherFilters = Object.entries(filters).some(([key, value]) => key !== "status" && !!value);
+  const otherFilters = Object.entries(filters).some(([key, value]) => key !== "status" && key !== "group" && !!value);
 
   return (
     <div className="flex flex-col gap-5">
@@ -95,6 +95,7 @@ export default function BacklogPage() {
       </div>
       <BacklogList
         items={visible}
+        groupBy={filters.group}
         total={view === "hidden" ? counts.hidden : counts.visible}
         hasMore={itemsPaging.hasMore(view === "hidden")}
         loadingMore={itemsPaging.loadingMore}

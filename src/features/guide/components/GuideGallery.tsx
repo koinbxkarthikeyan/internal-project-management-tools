@@ -48,7 +48,7 @@ export default function GuideGallery({ items, index, onIndex, onClose }: { items
         touch.current = null;
         if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
       }}
-      className="fixed m-auto flex max-h-[92dvh] w-[min(72rem,calc(100vw-1rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-border bg-surface p-0 text-foreground shadow-modal backdrop:bg-black/60"
+      className="fixed m-auto max-h-[92dvh] open:flex w-[min(72rem,calc(100vw-1rem))] max-w-none flex-col overflow-hidden rounded-2xl border border-border bg-surface p-0 text-foreground shadow-modal backdrop:bg-black/60"
     >
       {item && (
         <>

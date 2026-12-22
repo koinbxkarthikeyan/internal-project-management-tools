@@ -64,7 +64,11 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
   const pathname = usePathname();
   const { status, items, itemsPaging, activeSprint } = useBacklog();
   const { isAdmin } = useAuth();
-  const workspaceItems = NAV_ITEMS.filter((item) => (item.href === "/users" || item.href === "/bulk-upload") && isAdmin);
+  const planningItems = BACKLOG_NAV_ITEMS.filter((n) => n.id !== "owners-sprints");
+  // Manage (Admins only): Owners, Team Members, Bulk Upload.
+  const workspaceItems = isAdmin
+    ? [...BACKLOG_NAV_ITEMS.filter((n) => n.id === "owners-sprints"), ...NAV_ITEMS.filter((item) => item.href === "/users" || item.href === "/bulk-upload")]
+    : [];
   const completed = items.filter((i) => i.status === "Completed").length;
   // The numbers in the menu are for the running sprint's tasks and the Backlog tasks (no planned, paused, closed or earlier sprints). Whether a list is empty (and so can't be opened)
   // is judged on every task, as before. Counts appear once the data has loaded; while only the first pages of All Items are loaded they wait for the full list.
@@ -80,10 +84,10 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
     <nav aria-label="Main" className="flex flex-col gap-2">
       <div className="sb-group">
         <p id="sidebar-backlog-nav" className="sb-label font-display mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
-          Backlog
+          Planning
         </p>
         <ul aria-labelledby="sidebar-backlog-nav" className="flex flex-col gap-1">
-          {BACKLOG_NAV_ITEMS.map(({ id, label, href }) => {
+          {planningItems.map(({ id, label, href }) => {
             const count = counts[id];
             const Icon = BACKLOG_ICONS[id];
             const active = isActive(pathname, href);
@@ -128,15 +132,15 @@ export default function BacklogNavigation({ between }: BacklogNavigationProps) {
 
       {between}
 
-      {/* Only Users is listed here (Admins only); Dashboard, Projects and Settings keep their pages but have no menu item. */}
+      {/* Admins only: Owners, Team Members and Bulk Upload. */}
       {workspaceItems.length > 0 && (
       <div className="sb-group">
         <p className="sb-label font-display mb-2 px-3 text-xs font-medium uppercase tracking-wide text-muted">
-          Workspace
+          Manage
         </p>
         <ul className="flex flex-col gap-1">
           {workspaceItems.map(({ href, label }) => {
-            const Icon = WORKSPACE_ICONS[href];
+            const Icon = WORKSPACE_ICONS[href] ?? UserCogIcon;
             const active = isActive(pathname, href);
             return (
               <li key={href}>

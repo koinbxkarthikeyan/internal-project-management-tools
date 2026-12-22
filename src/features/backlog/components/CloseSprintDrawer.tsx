@@ -16,9 +16,12 @@ type CloseSprintDrawerProps = {
 };
 
 /** Side panel to confirm closing (completing) the running sprint. */
-export default function CloseSprintDrawer({ sprint, planned, onConfirm, onClose }: CloseSprintDrawerProps) {
+export default function CloseSprintDrawer({ sprint, planned: plannedSprints, onConfirm, onClose }: CloseSprintDrawerProps) {
+  // The next sprint is the planned one that starts first (its ISO start date sorts as text); the list offers them in that order.
+  const planned = [...plannedSprints].sort((a, b) => (a.start || "9999").localeCompare(b.start || "9999"));
   const [error, setError] = useState("");
-  const [startNow, setStartNow] = useState(false);
+  // Closing a sprint starts the next planned one by default (untick to leave it Planned).
+  const [startNow, setStartNow] = useState(planned.length > 0);
   const [nextId, setNextId] = useState(planned[0]?.id ?? "");
 
   // Unfinished tasks are not listed or changed here: the server's close copies them into the next sprint (nothing is marked Completed). A failed close leaves everything as it was.

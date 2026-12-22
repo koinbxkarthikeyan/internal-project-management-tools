@@ -648,6 +648,22 @@ input[type="radio"] {
   table.rt > tbody > tr > [data-primary] + :is(td, th):not([data-actions]) { border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.125rem; }
 }
 
+/* A table that also has class `rt-icons` shows an icon, not the word, before each value when it turns into cards (the Sprint plan task lists). The word stays in the header row for screen readers. */
+.rt-show-card { display: none; }
+@container (max-width: 56rem) {
+  .rt-show-card { display: inline-block; }
+  table.rt-icons > tbody > tr > td[data-label]::before {
+    content: ""; width: 1rem; height: 1rem; background: currentColor; opacity: 0.8;
+    -webkit-mask: var(--rt-icon) center / contain no-repeat; mask: var(--rt-icon) center / contain no-repeat;
+  }
+  table.rt-icons > tbody > tr > td[data-label="Type"]::before { --rt-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z%22/%3E%3Ccircle cx=%227%22 cy=%227%22 r=%221.5%22/%3E%3C/svg%3E"); }
+  table.rt-icons > tbody > tr > td[data-label="Priority"]::before { --rt-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7%22/%3E%3C/svg%3E"); }
+  table.rt-icons > tbody > tr > td[data-label="Status"]::before { --rt-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E"); }
+  table.rt-icons > tbody > tr > td[data-label="Owner"]::before { --rt-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%2212%22 cy=%227%22 r=%224%22/%3E%3C/svg%3E"); }
+  table.rt-icons > tbody > tr > td[data-label="Assignee"]::before { --rt-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E"); }
+  table.rt-icons > tbody > tr > td[data-label="Expected ETA"]::before { --rt-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2218%22 rx=%222%22/%3E%3Cpath d=%22M16 2v4M8 2v4M3 10h18%22/%3E%3C/svg%3E"); }
+}
+
 /* Unread-notification strip: the track holds the list twice and slides left by half its width, so it loops without a jump. Hover or focus pauses it. */
 .ticker-track { animation: ticker-slide linear infinite; }
 .ticker-mask:hover .ticker-track,
@@ -739,3 +755,19 @@ button[aria-label^="Keyboard shortcuts" i]:is(:hover, :focus-visible) { color: #
   80% { transform: rotate(-5deg); }
 }
 button.sb-theme:is(:hover, :focus-visible) > .theme-shake { animation: theme-shake 0.45s ease-in-out; }
+
+/* The floating back-to-top button is hidden while a window is open. */
+body:has(dialog[open]) .scroll-nav { display: none; }
+
+/* Phones and tablets with a notch or a home bar (below `lg`, where the sidebar is off-canvas): keep content clear of them. The env() values are 0 elsewhere.
+   Desktop keeps the sidebar offset from the layout's own classes. */
+@media (max-width: 1023.98px) {
+  .sb-main {
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .sb-main { padding-left: max(1.5rem, env(safe-area-inset-left, 0px)); padding-right: max(1.5rem, env(safe-area-inset-right, 0px)); }
+}

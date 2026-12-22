@@ -58,7 +58,7 @@ export default function OwnersSprintsPage() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title="Owners & sprints"
+        title="Owners"
         description={`How work is distributed across ${owners.length} owners and ${allSprintNames.length} sprints.`}
         // Owners are their own records, separate from users; only Admins manage them.
         actions={

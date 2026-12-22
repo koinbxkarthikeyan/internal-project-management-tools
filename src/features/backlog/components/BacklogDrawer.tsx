@@ -3,7 +3,7 @@
 import { visibleControl } from "@/lib/formValidation";
 import { useCallback, useId, useContext, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DisabledTip } from "@/components/ui/DisabledTip";
-import { AlertCircleIcon, CheckIcon, ChevronLeftIcon, CloseIcon, EditIcon, EyeIcon, ListIcon, PlusIcon } from "@/components/ui/icons";
+import { AlertCircleIcon, CheckIcon, CloseIcon, EditIcon, EyeIcon, ListIcon, PlusIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/Toast";
 import CloseButton from "@/components/ui/CloseButton";
 import ExpandToggle from "@/components/ui/ExpandToggle";
@@ -172,12 +172,10 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
           </div>
           {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
         </div>
-        {!inline && (
-          <div className="flex items-center gap-1">
-            {!noExpand && <ExpandToggle expanded={expanded} onToggle={() => setExpanded((v) => !v)} className={compact ? "hidden" : "hidden sm:flex"} />}
-            <CloseButton onClick={requestClose} />
-          </div>
-        )}
+        <div className="flex items-center gap-1">
+          {!inline && !noExpand && <ExpandToggle expanded={expanded} onToggle={() => setExpanded((v) => !v)} className={compact ? "hidden" : "hidden sm:flex"} />}
+          <CloseButton onClick={inline ? onClose : requestClose} />
+        </div>
       </header>
 
       {aside ? (
@@ -193,15 +191,15 @@ export default function BacklogDrawer({ heading, subtitle, mode: modeProp, submi
       )}
 
       {/* A details-only panel has just the × in its header; the footer is for Back, Cancel and the save button. */}
-      {(inline || !viewOnly) && (
+      {!viewOnly && (
       <footer className={`flex justify-end gap-2 border-t border-border py-3 ${compact ? "px-5" : "px-6"}`}>
         <button
           type="button"
           onClick={inline ? onClose : requestClose}
           className="btn btn-secondary"
         >
-          {inline ? <ChevronLeftIcon width={14} height={14} /> : <CloseIcon width={14} height={14} />}
-          {inline ? "Back" : "Cancel"}
+          <CloseIcon width={14} height={14} />
+          Cancel
         </button>
         {!viewOnly && (
           <DisabledTip reason={!saving && !canSubmit && "No changes to save."} className="inline-block">

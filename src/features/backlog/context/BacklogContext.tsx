@@ -16,6 +16,7 @@ import * as podService from "@/services/podService";
 import * as sprintService from "@/services/sprintService";
 import type { BacklogItemData, ItemPatch, NewItemInput, Owner, Sprint, SprintInput, Status } from "@/types/backlog";
 import type { Pod } from "@/types/work";
+import { todayISO } from "../utils";
 
 type LoadStatus = "loading" | "ready" | "error";
 type ItemsPaging = {
@@ -435,6 +436,18 @@ export function BacklogProvider({ children }: { children: ReactNode }) {
           // Closing leaves the next sprint Paused and copies the unfinished tasks into it: re-read just those two lists.
           await refreshParts(["sprints", "items"], ctx);
           useWorkStore.setState({ loadedAt: 0 }); // a sprint closed: the time logs are read again next time
+          // No sprint left (none running, none planned): start the next one, "Sprint N+1" from today, so there is always one to work in.
+          const left = useBacklogStore.getState().sprints;
+          if (!left.some((s) => s.name !== "Unplanned" && s.status !== "Closed")) {
+            const n = left.reduce((m, s) => Math.max(m, Number(/^Sprint (\d+)$/i.exec(s.name)?.[1]) || 0), 0) + 1;
+            try {
+              await sprintService.createSprint({ name: `Sprint ${n}`, start: todayISO() });
+              await refreshParts(["sprints", "items"], ctx);
+            } catch (err) {
+              // The sprint is closed either way; the next one can still be planned by hand.
+              if (getErrorStatus(err) !== 409) fail(err);
+            }
+          }
           return true;
         } catch (err) {
           fail(err);
@@ -447,6 +460,7 @@ export function BacklogProvider({ children }: { children: ReactNode }) {
         try {
           await sprintService.startSprint(target.id);
           await refreshParts(["sprints"], ctx);
+          useWorkStore.setState({ loadedAt: 0 }); // a sprint is now running: the sprint views and dashboards read their data again
           return true;
         } catch (err) {
           fail(err);

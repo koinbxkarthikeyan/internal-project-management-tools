@@ -16,7 +16,7 @@ export function goTo(id: string) {
 }
 
 /**
- * The guide's contents: groups with a count, the one being read open, Expand all / Collapse all. Beside the content on a wide screen (sticky),
+ * The guide's contents: groups with a count pill and a chevron, the one being read open (a line marks the section in view), one Expand all / Collapse all switch. Beside the content on a wide screen (sticky),
  * behind an "On this page" button below 1024px.
  */
 export default function GuideToc({ groups }: { groups: TocGroup[] }) {
@@ -56,41 +56,42 @@ export default function GuideToc({ groups }: { groups: TocGroup[] }) {
 
   const list = (
     <nav aria-label="Contents" className="flex flex-col gap-2 text-sm">
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-muted">Contents</span>
-        <span className="flex gap-2 whitespace-nowrap text-xs">
-          <button type="button" onClick={() => setShut(new Set())} className="text-accent hover:underline">Expand all</button>
-          <button type="button" onClick={() => setShut(new Set(groups.filter((g) => g.id !== reading).map((g) => g.id)))} className="text-accent hover:underline">Collapse all</button>
-        </span>
+      <div className="flex justify-end px-1">
+        {/* One switch: "Collapse all" while any group is open, "Expand all" once all are shut (the group being read stays open). */}
+        {groups.some((g) => g.items.length > 0 && g.id !== reading && !shut.has(g.id)) ? (
+          <button type="button" onClick={() => setShut(new Set(groups.filter((g) => g.id !== reading).map((g) => g.id)))} className="text-xs font-medium text-muted transition-colors hover:text-accent">Collapse all</button>
+        ) : (
+          <button type="button" onClick={() => setShut(new Set())} className="text-xs font-medium text-muted transition-colors hover:text-accent">Expand all</button>
+        )}
       </div>
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-1">
         {groups.map((g) => (
           <li key={g.id}>
-            <div className="flex items-center">
+            <div className="flex items-center rounded-lg transition-colors hover:bg-hover">
               <button
                 type="button"
                 onClick={() => { goTo(g.id); setSheet(false); }}
                 aria-current={current === g.id ? "location" : undefined}
-                className={`min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wide transition-colors hover:bg-hover ${reading === g.id ? "text-accent" : "text-muted"}`}
+                className={`min-w-0 flex-1 truncate px-2 py-2 text-left text-[13px] font-semibold uppercase tracking-wide transition-colors ${reading === g.id ? "text-accent" : "text-foreground/70"}`}
               >
                 {g.label}
               </button>
               {g.items.length > 0 && (
-                <button type="button" onClick={() => toggle(g.id)} aria-expanded={isOpen(g.id)} aria-label={`${isOpen(g.id) ? "Fold" : "Open"} ${g.label}`} className="flex items-center gap-1 rounded-lg px-1.5 py-1.5 text-xs text-muted hover:bg-hover">
-                  <span className="rounded-full bg-hover px-1.5 tabular-nums">{g.items.length}</span>
+                <button type="button" onClick={() => toggle(g.id)} aria-expanded={isOpen(g.id)} aria-label={`${isOpen(g.id) ? "Fold" : "Open"} ${g.label}`} className="flex items-center gap-1.5 px-2 py-2 text-xs text-muted">
+                  <span className="rounded-full bg-hover px-2 py-0.5 tabular-nums">{g.items.length}</span>
                   <ChevronDownIcon width={12} height={12} className={`transition-transform duration-150 ${isOpen(g.id) ? "rotate-180" : ""}`} />
                 </button>
               )}
             </div>
             {isOpen(g.id) && g.items.length > 0 && (
-              <ul className="ml-2 flex flex-col gap-0.5 border-l border-border pl-2">
+              <ul className="ml-3 mt-0.5 flex flex-col border-l border-border">
                 {g.items.map((i) => (
                   <li key={i.id}>
                     <button
                       type="button"
                       onClick={() => { goTo(i.id); setSheet(false); }}
                       aria-current={current === i.id ? "location" : undefined}
-                      className={`w-full rounded-lg px-2 py-1 text-left text-[13px] transition-colors hover:bg-hover ${current === i.id ? "bg-accent-soft font-medium text-accent" : "text-muted"}`}
+                      className={`-ml-px w-full border-l-2 py-1.5 pl-3 pr-2 text-left text-[13px] transition-colors ${current === i.id ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:border-border hover:text-foreground"}`}
                     >
                       {i.label}
                     </button>
@@ -106,7 +107,7 @@ export default function GuideToc({ groups }: { groups: TocGroup[] }) {
 
   return (
     <>
-      <aside className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-3 lg:block">{list}</aside>
+      <aside className="sticky top-[var(--guide-top,1rem)] hidden max-h-[calc(100dvh-var(--guide-top,1rem)-1rem)] overflow-y-auto rounded-2xl border border-border bg-surface p-3 lg:block">{list}</aside>
       <div className="lg:hidden">
         <button type="button" onClick={() => setSheet((s) => !s)} aria-expanded={sheet} className="btn btn-secondary">
           <ListIcon width={16} height={16} /> On this page

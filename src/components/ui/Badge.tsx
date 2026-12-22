@@ -23,15 +23,16 @@ const STATUS_STYLES: Record<Status, { pill: string }> = {
   Completed: { pill: "text-emerald-600 dark:text-emerald-400" },
 };
 
+// Chevrons: the more chevrons up, the more urgent (Critical three, High two, Medium one); Low points down; Not set is a dash.
 const PRIORITY_PATHS: Record<Priority, string> = {
-  Critical: "m6 11 6-6 6 6M6 18l6-6 6 6", // two chevrons up
-  High: "M12 19V5m-6 6 6-6 6 6", // arrow up
-  Medium: "M5 9h14M5 15h14", // equals
-  Low: "M12 5v14m-6-6 6 6 6-6", // arrow down
+  Critical: "m6 9 6-6 6 6M6 14l6-6 6 6M6 19l6-6 6 6", // three chevrons up
+  High: "m6 11 6-6 6 6M6 18l6-6 6 6", // two chevrons up
+  Medium: "m6 15 6-6 6 6", // one chevron up
+  Low: "m6 9 6 6 6-6", // one chevron down
   "Not set": "M7 12h10", // a dash
 };
 
-/** The priority as a small icon (up for urgent, down for low) and its name, in the priority's colour. */
+/** The priority as a small icon (chevrons up for urgent, down for low), in the priority's colour. */
 export function PriorityIcon({ priority }: { priority: Priority }) {
   return (
     <svg viewBox="0 0 24 24" width={13} height={13} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">

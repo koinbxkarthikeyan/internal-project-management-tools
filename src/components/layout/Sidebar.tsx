@@ -23,7 +23,7 @@ function LogoLink() {
   const href = settingsOnly ? "/settings" : restricted ? OVERVIEW_HREF : DEFAULT_REDIRECT;
   return (
     <Link href={href} aria-label="Go to Overview" title="Overview" className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-      <span className="sb-full inline-flex"><Logo /></span>
+      <span className="sb-full inline-flex"><Logo variant="wordmark" className="[&_img]:h-8" /></span>
       <span className="sb-mini"><Logo variant="mark" /></span>
     </Link>
   );
@@ -34,17 +34,18 @@ function CollapseTab() {
   const collapsed = useSidebarStore((s) => s.collapsed);
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   return (
-    <RailTip label={label} always className={`absolute top-5 z-10 hidden transition-[right] duration-200 ease-in-out motion-reduce:transition-none lg:block ${collapsed ? "-right-[22px]" : "right-0"}`}>
+    <RailTip label={label} always className={`absolute top-5 z-10 hidden transition-[right] duration-200 ease-in-out motion-reduce:transition-none lg:block ${collapsed ? "-right-[18px]" : "right-0"}`}>
       <button
         type="button"
         onClick={() => useSidebarStore.getState().toggle()}
         aria-label={label}
         aria-expanded={!collapsed}
-        className={`inline-flex h-9 w-[22px] items-center justify-center bg-accent text-accent-foreground transition-[filter,transform,border-radius] duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-          collapsed ? "rounded-l-none rounded-r-full pr-0.5 hover:translate-x-0.5" : "rounded-l-full rounded-r-none pl-0.5 hover:-translate-x-0.5"
+        className={`group inline-flex h-9 w-[18px] items-center justify-center bg-accent text-accent-foreground transition-[filter,border-radius] duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          collapsed ? "rounded-l-none rounded-r-full pr-0.5" : "rounded-l-full rounded-r-none pl-0.5"
         }`}
       >
-        {collapsed ? <ChevronRightIcon width={14} height={14} strokeWidth={2.5} /> : <ChevronLeftIcon width={14} height={14} strokeWidth={2.5} />}
+        {/* The button stays put; on hover only the arrow nudges in its direction. */}
+        {collapsed ? <ChevronRightIcon width={14} height={14} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" /> : <ChevronLeftIcon width={14} height={14} strokeWidth={2.5} className="transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none" />}
       </button>
     </RailTip>
   );
@@ -103,7 +104,7 @@ export default function Sidebar({ children }: SidebarProps) {
         }`}
       >
         <CollapseTab />
-        <div className="sb-head sb-pad flex items-center justify-between px-5 pb-2 pt-5 lg:pr-8">
+        <div className="sb-head sb-pad flex items-center justify-between gap-3 px-5 pb-2 pt-5 lg:pr-8">
           <LogoLink />
           <div className="sb-controls flex items-center gap-2">
             <div className="sb-controls hidden items-center gap-2 lg:flex">

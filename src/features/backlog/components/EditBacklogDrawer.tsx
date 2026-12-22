@@ -82,11 +82,18 @@ export default function EditBacklogDrawer({ item, onSave, onClose }: EditBacklog
       cancelled = true;
     };
   }, [item.id]);
+  // Moving to Done fills "Done on" with today when it is empty; moving away again clears a date that was only filled in here (the saved task had none), so a status picked by mistake leaves no trace.
+  const doneDateFor = (d: BacklogItemData, status: Status): Pick<BacklogItemData, "completed"> | Record<string, never> => {
+    if (status === "Completed") return d.completed ? {} : { completed: todayISO() };
+    return !base.completed && d.completed === todayISO() ? { completed: "" } : {};
+  };
   const set = <K extends keyof BacklogItemData>(key: K, value: BacklogItemData[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
-  // The status choices depend on where the saved task is: a Backlog task gets only To Do, On Hold and Blocked (see statusOptions.ts).
-  const statusOptions = statusOptionsFor(base);
+  // The status choices depend on where the saved task is: a Backlog task gets only To Do, On Hold and Blocked, and Done once someone is assigned (the form's assignees count, see statusOptions.ts).
+  const statusOptions = statusOptionsFor({ ...base, assignees: draft.assignees, assigneeIds: undefined });
+  // A task that ends up in the Backlog can't be saved as Done without a person on it (e.g. Done picked, then the assignee removed).
+  const doneNeedsPerson = draft.status === "Completed" && base.status !== "Completed" && placementToItem(placement, { sprint: base.sprint, podId: base.podId }).sprint === "Unplanned" && !cleanAssignees(draft.assignees ?? "");
   const needsReason = draft.status === "Blocked" || draft.status === "On hold";
   // Any status change can carry a comment; Blocked and On hold require one (why).
   const commenting = needsReason || draft.status !== base.status;
@@ -122,35 +129,33 @@ export default function EditBacklogDrawer({ item, onSave, onClose }: EditBacklog
         </span>
       }
       submitLabel="Save changes"
-      canSubmit={changedFields}
+      canSubmit={changedFields && !doneNeedsPerson}
       onSubmit={submit}
       onClose={onClose}
     >
+      {doneNeedsPerson && <FieldError>A Backlog task needs at least one assignee before it can be Done. Assign someone, or pick another status.</FieldError>}
       {detailError && <FieldError>Couldn&apos;t load the latest details ({detailError}). What you see may be out of date.</FieldError>}
-      {/* Wide: two columns at their natural height (Basics, People and Notes on the left; Status and classification and Planning on the right). Narrower: one column, in the same order. */}
+      {/* Wide: two balanced columns of equal height (Basics with a tall Description, and Notes, on the left; Status, Planning and People on the right), so neither side leaves an empty
+          area. Narrower: one column, in the same order. */}
       <div className="@container">
-        <div className="grid items-start gap-4 @3xl:grid-cols-2">
+        <div className="grid items-stretch gap-4 @3xl:grid-cols-2">
           <div className="contents @3xl:flex @3xl:flex-col @3xl:gap-4">
-            <FormSection className="order-1" title="Basics" hint="What the work is and who it belongs to.">
+            <FormSection className="order-1 @3xl:flex-1" gridClassName="flex-1 @sm:grid-rows-[auto_1fr]" title="Basics" hint="What the work is and who it belongs to.">
         <OwnerSelect value={draft.owner} onChange={(v) => set("owner", v)} />
         <TextField label="Title" required value={draft.title} onChange={(v) => set("title", v)} />
-        <div className="@sm:col-span-2">
-          <TextAreaField label="Description" rows={5} value={draft.description ?? ""} onChange={(v) => set("description", v)} />
+        <div className="@sm:col-span-2 flex flex-col">
+          <TextAreaField grow label="Description" rows={9} value={draft.description ?? ""} onChange={(v) => set("description", v)} />
         </div>
-      </FormSection>
-            <FormSection className="order-4" title="People">
-        <LeadSelect value={draft.lead ?? ""} onChange={(v) => setDraft((d) => ({ ...d, lead: v, ...(v !== (d.lead ?? "") ? { leadDeadline: "" } : {}) }))} />
-        <AssigneeField value={draft.assignees ?? ""} onChange={(v) => set("assignees", v)} />
       </FormSection>
             <FormSection className="order-5" title="Notes">
         <div className="@sm:col-span-2">
-          <TextAreaField label="Notes" value={draft.notes ?? ""} onChange={(v) => set("notes", v)} placeholder="Anything else the team should know." />
+          <TextAreaField rows={3} label="Notes" value={draft.notes ?? ""} onChange={(v) => set("notes", v)} placeholder="Anything else the team should know." />
         </div>
       </FormSection>
           </div>
           <div className="contents @3xl:flex @3xl:flex-col @3xl:gap-4">
             <FormSection className="order-2" title="Status and classification">
-        <SelectField label="Status" value={draft.status} onChange={(v) => set("status", v as Status)} options={statusOptions} />
+        <SelectField label="Status" value={draft.status} onChange={(v) => setDraft((d) => ({ ...d, status: v as Status, ...doneDateFor(d, v as Status) }))} options={statusOptions} />
         <SelectField label="Type" value={draft.type ?? ""} onChange={(v) => set("type", v as ItemType)} options={ITEM_TYPES} placeholder="Choose type" />
         <SelectField label="Priority" value={draft.priority} onChange={(v) => set("priority", v as Priority)} options={PRIORITIES} />
         {commenting && (
@@ -171,6 +176,10 @@ export default function EditBacklogDrawer({ item, onSave, onClose }: EditBacklog
         <TextField label="Expected ETA" type="date" value={draft.deadline} onChange={(v) => set("deadline", v)} />
         <TextField label="Created" type="date" value={draft.created ?? ""} onChange={(v) => set("created", v)} />
         <TextField label="Done on" type="date" value={draft.completed ?? ""} onChange={(v) => set("completed", v)} />
+      </FormSection>
+            <FormSection className="order-4 @3xl:flex-1" title="People">
+        <LeadSelect value={draft.lead ?? ""} onChange={(v) => setDraft((d) => ({ ...d, lead: v, ...(v !== (d.lead ?? "") ? { leadDeadline: "" } : {}) }))} />
+        <AssigneeField value={draft.assignees ?? ""} onChange={(v) => set("assignees", v)} />
       </FormSection>
           </div>
         </div>

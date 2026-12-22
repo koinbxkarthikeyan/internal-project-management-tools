@@ -6,10 +6,16 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { UploadIcon } from "@/components/ui/icons";
 import { useItemDetailStore } from "@/stores/itemDetailStore";
 import PageHeader from "@/components/layout/PageHeader";
+import DownloadMenu, { type DownloadOption } from "./DownloadMenu";
+import type { ExcelGroup } from "../exportSprintExcel";
 import { useQueryState } from "@/hooks/useQueryState";
 import { useToast } from "@/components/ui/Toast";
 import EmptyState from "@/components/ui/EmptyState";
-import { PlusIcon } from "@/components/ui/icons";
+import { ListIcon, PlusIcon, SprintIcon } from "@/components/ui/icons";
+import FilterBar, { FilterPill } from "@/components/ui/FilterBar";
+import { GROUP_OPTIONS, type GroupMode } from "../teamGroups";
+import BacklogSearch from "./BacklogSearch";
+import { PRIORITIES, STATUS_OPTIONS } from "@/constants/backlog-options";
 import CloseSprintDrawer from "./CloseSprintDrawer";
 import CreateSprintDrawer from "./CreateSprintDrawer";
 import ConfirmDeleteDrawer from "./ConfirmDeleteDrawer";
@@ -118,11 +124,27 @@ export default function SprintPlanPage() {
     return startSprint(sp.name);
   };
   const [downloading, setDownloading] = useState(false);
-  const downloadSprint = async (sp: Sprint, list: BacklogItemData[] = allItems.filter((t) => t.sprint === sp.name)) => {
+  // Search and filters for the task lists on Active Sprint and Plan Sprint (a view setting: nothing is saved or changed). A filter narrows every list at once.
+  const [q, setQ] = useState("");
+  const [fStatus, setFStatus] = useState("");
+  const [fPriority, setFPriority] = useState("");
+  const [fOwner, setFOwner] = useState("");
+  const [fGroup, setFGroup] = useState<GroupMode>("");
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const query = q.trim().toLowerCase();
+  const filterCount = [fStatus, fPriority, fOwner, fGroup].filter(Boolean).length + (query ? 1 : 0);
+  const clearFilters = () => (setQ(""), setFStatus(""), setFPriority(""), setFOwner(""), setFGroup(""));
+  const matches = (t: BacklogItemData) =>
+    (!query || [t.id, t.title, t.owner, t.assignees ?? ""].some((v) => v.toLowerCase().includes(query))) &&
+    (!fStatus || t.status === fStatus) && (!fPriority || t.priority === fPriority) && (!fOwner || t.owner === fOwner);
+  const ownerOptions = [...new Set(allItems.map((t) => t.owner).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const toggleCollapsed = (name: string) => setCollapsed((c) => { const n = new Set(c); if (!n.delete(name)) n.add(name); return n; });
+  const downloadSprint = (sp: Sprint, list: BacklogItemData[] = allItems.filter((t) => t.sprint === sp.name)) => downloadGroups([{ sprint: sp, items: list }]);
+  const downloadGroups = async (groups: ExcelGroup[]) => {
     setDownloading(true);
     try {
-      const { downloadSprintExcel } = await import("../exportSprintExcel");
-      const { incomplete } = await downloadSprintExcel({ sprint: sp, items: list, pods: allPods, load: (id) => useItemDetailStore.getState().get(id) });
+      const { downloadExcel } = await import("../exportSprintExcel");
+      const { incomplete } = await downloadExcel({ groups, pods: allPods, load: (id) => useItemDetailStore.getState().get(id) });
       if (incomplete) toast.show(`${incomplete} ${incomplete === 1 ? "task" : "tasks"} couldn't be read in full: the file has what the list shows for ${incomplete === 1 ? "it" : "them"}.`, "warning");
     } catch {
       toast.show("The Excel file couldn't be made. Try again.", "danger");
@@ -151,7 +173,7 @@ export default function SprintPlanPage() {
   const renderSprint = (sp: Sprint, index: number, pick: (i: BacklogItemData) => boolean = () => true) => {
     const sprint = sp.name;
     // The Backlog lists its tasks by the date they were created, oldest first; a place the person gave a task by dragging still wins. Tasks with no date go last.
-    const listed = allItems.filter((i) => i.sprint === sprint && pick(i));
+    const listed = allItems.filter((i) => i.sprint === sprint && pick(i) && matches(i));
     const day = (i: BacklogItemData) => i.createdAt ?? i.created ?? "";
     const dated = sprint === "Unplanned" ? [...listed].sort((x, y) => (day(x) && !day(y) ? -1 : !day(x) && day(y) ? 1 : day(x).localeCompare(day(y)))) : listed;
     const items = applyOrder(dated, orders[sprint]);
@@ -198,28 +220,42 @@ export default function SprintPlanPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <UploadIcon width={14} height={14} className="rotate-180" />
-                {downloading ? "Preparing…" : "Download Excel"}
+                <span className="hidden sm:inline">{downloading ? "Preparing…" : "Download Excel"}</span>
               </button>
             )}
-            <span className="rounded-full bg-hover px-2 py-0.5 text-xs tabular-nums text-muted">
+            <span className="hidden rounded-full bg-hover px-2 py-0.5 text-xs tabular-nums text-muted sm:inline">
               {items.length} {items.length === 1 ? "item" : "items"}
             </span>
+            <button
+              type="button"
+              onClick={() => toggleCollapsed(sprint)}
+              aria-expanded={!collapsed.has(sprint)}
+              aria-label={`${collapsed.has(sprint) ? "Show" : "Hide"} the tasks in ${sp.name}`}
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <ListIcon width={15} height={15} />
+            </button>
           </div>
         </div>
         {/* PODs are hidden here (nothing is removed): tasks are listed straight from the sprint they were created in. */}
-        {items.length === 0 ? (
+        {collapsed.has(sprint) ? null : items.length === 0 ? (
+          filterCount > 0 ? (
+            <EmptyState compact title="No tasks match" description="Change or clear the search and filters." />
+          ) : (
           <EmptyState compact title="No items planned" description={sprint === "Unplanned" ? "Tasks in no sprint are listed here. Drag a task here." : "Drag a task here, or assign items from the Edit backlog panel."} />
+          )
         ) : (
           <SprintItemsTable
             items={items}
             onOpen={sp.status === "Closed" ? setViewing : setEditing}
             onView={setViewing}
-            onStep={sp.status === "Closed" ? undefined : (task, dir) => saveOrder(sprint, stepIds(items.map((i) => i.id), task.id, dir))}
-            onDropRow={sp.status === "Closed" ? undefined : (id, target, after) => saveOrder(sprint, dropIds(items.map((i) => i.id), id, target, after))}
+            onStep={sp.status === "Closed" || filterCount > 0 ? undefined : (task, dir) => saveOrder(sprint, stepIds(items.map((i) => i.id), task.id, dir))}
+            onDropRow={sp.status === "Closed" || filterCount > 0 ? undefined : (id, target, after) => saveOrder(sprint, dropIds(items.map((i) => i.id), id, target, after))}
             onDragItem={setDragging}
             draggingId={dragging?.id}
             readOnly={sp.status === "Closed"}
             carryNote={carryNote}
+            groupBy={fGroup}
           />
         )}
       </section>
@@ -258,30 +294,67 @@ export default function SprintPlanPage() {
 
   const expandedClosedId = openClosed === undefined ? (closed[0]?.id ?? null) : openClosed;
 
+  // What the header's Download offers follows the open tab: Active Sprint (the running sprint and the open Backlog tasks), Plan Sprint (the planned sprints),
+  // Close Sprint (the closed sprints). Each list also has "all of them in one table".
+  const tasks = (n: number) => `${n} ${n === 1 ? "task" : "tasks"}`;
+  const sprintTasks = (sp: Sprint) => allItems.filter((t) => t.sprint === sp.name);
+  const groupOf = (list: Sprint[]): ExcelGroup[] => list.map((sp) => ({ sprint: sp, items: sprintTasks(sp) }));
+  const one = (sp: Sprint, title = sp.name): DownloadOption => ({ key: sp.id, title, note: `${title !== sp.name ? `${sp.name} · ` : sp.start && sp.end ? `${sp.start} to ${sp.end} · ` : ""}${tasks(sprintTasks(sp).length)}`, disabled: sprintTasks(sp).length === 0, onSelect: () => void downloadSprint(sp) });
+  const many = (key: string, title: string, list: Sprint[], extra: ExcelGroup[] = []): DownloadOption => {
+    const groups = [...groupOf(list), ...extra];
+    const count = groups.reduce((n, g) => n + g.items.length, 0);
+    return { key, title, note: `${list.length} ${list.length === 1 ? "sprint" : "sprints"}${extra.length ? " and the Backlog" : ""}, ${tasks(count)}, in one table`, disabled: count === 0, onSelect: () => void downloadGroups(groups) };
+  };
+  const openBacklog: ExcelGroup[] = unplannedAll.length ? [{ sprint: unplannedSprint, items: unplannedAll.filter((t) => t.status !== "Completed") }] : [];
+  const downloadOptions: DownloadOption[] =
+    activeTab === "plan"
+      ? planned.length
+        ? [...(planned.length > 1 ? [many("all-planned", "All planned sprints", planned)] : []), ...planned.map((sp) => one(sp))]
+        : [{ key: "none", title: "No planned sprint", note: "Plan a sprint to download it.", disabled: true, onSelect: () => {} }]
+      : activeTab === "closed"
+        ? closed.length
+          ? [one(closed[0], `Latest: ${closed[0].name}`), ...(closed.length > 1 ? [many("all-closed", "All closed sprints", closed)] : [])]
+          : [{ key: "none", title: "No closed sprint", note: "Closed sprints can be downloaded here.", disabled: true, onSelect: () => {} }]
+        : [
+            ...(cur ? [one(cur, "Active sprint")] : [{ key: "none", title: "Active sprint", note: "No sprint is running.", disabled: true, onSelect: () => {} }]),
+            { key: "backlog", title: "Backlog", note: openBacklog[0]?.items.length ? `${tasks(openBacklog[0].items.length)} not completed` : "The Backlog has no open tasks.", disabled: !openBacklog[0]?.items.length, onSelect: () => void downloadGroups(openBacklog) },
+            ...(cur ? [many("active-backlog", "Active sprint and Backlog", [cur], openBacklog)] : []),
+          ];
+
   return (
     <div className="flex flex-col gap-5">
       {dropTip.bubble}
       <PageHeader
         title="Sprint plan"
+        icon={<SprintIcon width={22} height={22} />}
         description={
-          activeSprint
-            ? `${activeSprint.name} is running. It closes on its end date, or earlier when you close it; the next sprint then waits as Planned until you start it.`
-            : "Items planned for each sprint, in one place."
+          activeSprint ? (
+            <>
+              <span className="sm:hidden">{activeSprint.name} is running.</span>
+              <span className="hidden sm:inline">{`${activeSprint.name} is running. It closes on its end date, or earlier when you close it; the next sprint then waits as Planned until you start it.`}</span>
+            </>
+          ) : (
+            "Items planned for each sprint, in one place."
+          )
         }
         actions={
+          <div className="flex items-center justify-end gap-2">
+          <DownloadMenu busy={downloading} options={downloadOptions} />
 <button
             type="button"
             onClick={() => setCreatingSprint(true)}
             aria-keyshortcuts="S"
             title="Plan a new sprint (press S)"
-            className="flex items-center gap-2 rounded-xl btn-brand px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-label="Plan New Sprint"
+            className="flex items-center gap-2 rounded-xl btn-brand px-3 py-2.5 sm:px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <PlusIcon />
-            Plan New Sprint <kbd className="ml-1 hidden rounded border border-current/30 px-1.5 text-[10px] font-medium opacity-80 lg:inline">S</kbd>
+            <span className="hidden sm:inline">Plan New Sprint</span> <kbd className="ml-1 hidden rounded border border-current/30 px-1.5 text-[10px] font-medium opacity-80 lg:inline">S</kbd>
           </button>
+          </div>
         }
       />
-      <div role="tablist" aria-label="Sprints" className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-border bg-surface p-1">
+      <div role="tablist" aria-label="Sprints" className="flex w-full gap-1 rounded-xl border border-border bg-surface p-1 sm:w-fit sm:max-w-full sm:flex-wrap">
         {(
           [
             { id: "active", label: "Active Sprint", count: current.length },
@@ -292,7 +365,7 @@ export default function SprintPlanPage() {
           const disabled = t.id === "closed" && !closeAvailable;
           const on = activeTab === t.id;
           return (
-            <DisabledTip key={t.id} reason={disabled && "Loading sprint data…"} className="inline-block">
+            <DisabledTip key={t.id} reason={disabled && "Loading sprint data…"} className="min-w-0 flex-1 sm:inline-block sm:flex-none">
             <button
               type="button"
               role="tab"
@@ -304,19 +377,34 @@ export default function SprintPlanPage() {
               onDragOver={(e) => dragging && (t.id === "active" || t.id === "plan") && e.preventDefault()}
               onDragLeave={disarmTab}
               onDrop={disarmTab}
-              className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+              className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 sm:w-auto sm:gap-2 sm:px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
                 dragging && (t.id === "active" || t.id === "plan") && !on ? "outline-dashed outline-2 outline-accent/60 " : ""
               }${
                 on ? "bg-accent-soft font-medium text-accent" : disabled ? "cursor-not-allowed text-muted opacity-50" : "text-muted hover:bg-hover hover:text-foreground"
               }`}
             >
-              {t.label}
+              <span className="sm:hidden">{t.id === "active" ? "Active" : t.id === "plan" ? "Plan" : "Close"}</span>
+              <span className="hidden sm:inline">{t.label}</span>
               <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${on ? "bg-accent font-semibold text-accent-foreground" : "bg-hover text-muted"}`}>{t.count}</span>
             </button>
             </DisabledTip>
           );
         })}
       </div>
+
+      {activeTab !== "closed" && (
+        <FilterBar
+          search={<BacklogSearch value={q} onChange={setQ} placeholder="Search title, owner or assignee…" ariaLabel="Search tasks in the sprints" />}
+          activeCount={filterCount}
+          onClear={clearFilters}
+          label="Search and filter sprint tasks"
+        >
+          <FilterPill label="Status" value={fStatus} onChange={setFStatus} options={STATUS_OPTIONS} />
+          <FilterPill label="Priority" value={fPriority} onChange={setFPriority} options={PRIORITIES.filter((p) => p !== "Not set")} />
+          <FilterPill label="Owner" value={fOwner} onChange={setFOwner} options={ownerOptions} />
+          <FilterPill label="Group" value={fGroup} onChange={(v) => setFGroup(v as GroupMode)} options={GROUP_OPTIONS} />
+        </FilterBar>
+      )}
 
       {/* The Active Sprint and Plan Sprint tabs stay mounted when the other is open, parked off-screen (not removed, not display:none, and inert only while nothing is being dragged), because a browser
           ends a drag when its source is removed or hidden: a task dragged from one tab can then be dropped in the other. */}
@@ -537,8 +625,9 @@ export default function SprintPlanPage() {
             if (!(await closeSprint(closingSprint.name))) return false;
             toast.show(`${closingSprint.name} closed. Unfinished tasks moved on.`);
             if (!startNext) return;
-            // The close has happened; the next sprint then starts today.
-            if (await startToday(startNext)) toast.show(`${startNext.name} started`);
+            // The close has happened; the next sprint then becomes Active with its own dates, tasks and data untouched.
+            if (await startSprint(startNext.name)) toast.show(`${startNext.name} started`);
+            else toast.show(`${startNext.name} wasn't started. Start it from Plan Sprint.`, "danger");
           }}
         />
       )}

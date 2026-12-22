@@ -61,10 +61,13 @@ export default function AssigneeField({ value, onChange, placeholder }: Assignee
   const query = lastIsName ? "" : lastEntry;
   const chosen = assigneeNames(value).map((n) => n.toLowerCase());
 
+  // The team chips narrow the list to one team ("All teams" shows everyone); they combine with the typed search.
+  const [team, setTeam] = useState("");
+  const teams = [...new Set(users.map((u) => u.team?.trim()).filter((t): t is string => !!t))].sort((a, b) => a.localeCompare(b));
   const seen = new Set<string>();
   const matches = users.filter((u) => {
     const key = u.name.toLowerCase();
-    if (seen.has(key) || (query && !key.includes(query))) return false;
+    if (seen.has(key) || (query && !key.includes(query)) || (team && u.team?.trim() !== team)) return false;
     seen.add(key);
     return true;
   });
@@ -108,7 +111,25 @@ export default function AssigneeField({ value, onChange, placeholder }: Assignee
       {open && (
         // Only the names scroll; "+ Add New Team Member" stays fixed at the bottom.
         <div ref={(el) => void (el && requestAnimationFrame(() => el.scrollIntoView({ block: "nearest" })))} className={`anim-fade-up absolute inset-x-0 z-10 flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-menu ${up ? "bottom-full mb-1" : "top-full mt-1"}`}>
-          <ul id={listId} role="listbox" aria-label="Registered users" className="max-h-72 min-h-0 flex-1 overflow-y-auto p-1">
+          {teams.length > 0 && (
+            <div role="group" aria-label="Filter by team" className="flex shrink-0 flex-wrap gap-1.5 border-b border-border p-2.5">
+              {["", ...teams].map((t) => (
+                <button
+                  key={t || "all"}
+                  type="button"
+                  aria-pressed={team === t}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setTeam(t)}
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+                    team === t ? "border-accent bg-accent-soft text-accent" : "border-border text-muted hover:bg-hover hover:text-foreground"
+                  }`}
+                >
+                  {t || "All teams"}
+                </button>
+              ))}
+            </div>
+          )}
+          <ul id={listId} role="listbox" aria-label="Registered users" className="max-h-60 min-h-0 flex-1 overflow-y-auto p-1">
           {matches.length === 0 && (
             <li className="px-3 py-2 text-sm text-muted">
               {users.length > 0 ? "No matching users." : usersStatus === "loading" ? "Loading users…" : usersStatus === "error" ? "Couldn't load the users. Close and reopen this list to try again." : "No registered users."}
@@ -128,7 +149,7 @@ export default function AssigneeField({ value, onChange, placeholder }: Assignee
                 >
                   <span className="min-w-0 truncate">{u.name}</span>
                   <span className="flex shrink-0 items-center gap-2 text-xs">
-                    {u.team && <span className="text-muted">{u.team}</span>}
+                    {!team && u.team && <span className="text-muted">{u.team}</span>}
                     {on && <span>✓</span>}
                   </span>
                 </button>

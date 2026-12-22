@@ -2,9 +2,10 @@
 
 import { useState, type FocusEvent, type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { SparkIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, BookOpenIcon, SparkIcon } from "@/components/ui/icons";
 
 type AuthShellProps = {
   title: string;
@@ -73,7 +74,14 @@ export default function AuthShell({ title, description, children }: AuthShellPro
             <div key={title} className="anim-step-in mt-6">{children}</div>
           </div>
         </section>
-        <p className="mt-5 text-center text-[11px] font-medium tracking-wide text-muted">© {new Date().getFullYear()} KoinBX · All rights reserved</p>
+        <div className="anim-fade-up mt-5 flex justify-center [animation-delay:240ms]">
+          <Link href="/how-it-works" className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-4 py-2 text-[13px] font-semibold text-accent shadow-sm backdrop-blur-sm transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent">
+            <BookOpenIcon width={14} height={14} />
+            See how the Team Member flow works
+            <ArrowRightIcon width={14} height={14} />
+          </Link>
+        </div>
+        <p className="mt-4 text-center text-[11px] font-medium tracking-wide text-muted">© {new Date().getFullYear()} KoinBX · All rights reserved</p>
       </main>
     </div>
   );

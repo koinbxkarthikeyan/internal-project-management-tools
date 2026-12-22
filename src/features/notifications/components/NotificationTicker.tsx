@@ -40,8 +40,8 @@ export default function NotificationTicker() {
     ));
 
   return (
-    <section aria-label="Unread notifications" className="mb-3 flex h-9 items-center overflow-hidden rounded-xl border border-border bg-surface">
-      <span className="flex h-full shrink-0 items-center gap-1.5 border-r border-border px-3 text-xs font-medium text-accent">
+    <section aria-label="Unread notifications" className="mb-3 flex h-9 items-center overflow-hidden rounded-xl bg-surface">
+      <span className="flex h-full shrink-0 items-center gap-1.5 px-3 text-xs font-medium text-accent">
         <BellIcon />
         {unread} unread
       </span>

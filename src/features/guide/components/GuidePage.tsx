@@ -6,14 +6,18 @@ import PageHeader from "@/components/layout/PageHeader";
 import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
 import { ITEM_TYPES, PRIORITIES, STATUSES, statusLabel } from "@/constants/backlog-options";
 import type { Status } from "@/types/backlog";
-import { ArrowRightIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, BookOpenIcon } from "@/components/ui/icons";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePageList } from "@/features/overview/pageList";
 import { MARKS, POPUPS, type Kind } from "../data";
-import GuideGallery, { type GalleryItem } from "./GuideGallery";
+import dynamic from "next/dynamic";
+import type { GalleryItem } from "./GuideGallery";
 import GuideToc, { goTo, type TocGroup } from "./GuideToc";
-import { AccessTable, FlowChart, LifeOfTask, PageCards, Popups, Problems } from "./GuideReference";
+import { AccessTable, Colours, FlowChart, LifeOfTask, PageCards, Popups, Problems } from "./GuideReference";
 import { BacklogArt, LogArt, ReviewArt, RolesArt, SetupArt, SprintArt, WorkArt } from "./StepArt";
+
+// The enlarged-screenshot window is only needed once a picture is clicked, so its code is fetched then.
+const GuideGallery = dynamic(() => import("./GuideGallery"));
 
 type Step = {
   id: string;
@@ -62,10 +66,10 @@ const STEPS: readonly Step[] = [
       "Tasks need people to belong to. Users are the accounts that can sign in. Owners are the names a task can be assigned to, and each owner can belong to a team. Sprints are the time boxes tasks are planned into.",
       "If you have a lot to enter, Bulk upload takes many rows at once (backlog items, owners or team members) and tells you which rows failed and why, so nothing is lost silently.",
     ],
-    todo: ["Add team members under Users and give each a role.", "Add owners and the sprints you need under Owners & sprints.", "Use Bulk upload when you have many tasks, owners or members to add."],
+    todo: ["Open Manage in the sidebar. Add team members under Team Members and give each a role.", "Add owners and PODs under Owners, and the sprints you need on Sprint plan.", "Use Bulk upload when you have many tasks, owners or members to add."],
     pages: [
-      { href: "/users", label: "Users" },
-      { href: "/owners-sprints", label: "Owners & sprints" },
+      { href: "/users", label: "Team Members" },
+      { href: "/owners-sprints", label: "Owners" },
       { href: "/bulk-upload", label: "Bulk upload" },
     ],
     Art: SetupArt,
@@ -92,7 +96,7 @@ const STEPS: readonly Step[] = [
       "A sprint is a fixed period of work. It starts as Planned, becomes Active when you press Start sprint, and ends as Closed, after which it is read only. Only one sprint is Active at a time, so the team always knows what the current focus is.",
       "Move tasks from the Backlog into a sprint, and drag them to set the order. Once a task is in a sprint it can use every status. Each sprint can be downloaded as an Excel file with a summary, its tasks and their activity.",
     ],
-    todo: ["Open Sprint plan and move tasks into the sprint.", "Order them by priority.", "Press Start sprint when the team begins.", "Download Excel to share the plan."],
+    todo: ["Open Sprint plan and move tasks into the sprint.", "Order them by priority.", "Press Start sprint when the team begins.", "Download Excel to share the plan: its first sheet, Sprint Report, lists each task with its lead, status, planned date and deadline."],
     pages: [{ href: "/sprint-plan", label: "Sprint plan" }],
     Art: SprintArt,
   },
@@ -211,9 +215,9 @@ function Sample({ children, label }: { children: React.ReactNode; label: string 
   );
 }
 
-function Preview({ id }: { id: string }) {
+function Preview({ id, publicView }: { id: string; publicView: boolean }) {
   const pages = usePageList();
-  if (id === "access")
+  if (id === "access" && !publicView)
     return (
       <Sample label="The pages in your menu">
         <ul className="flex flex-wrap gap-2">
@@ -308,28 +312,34 @@ function QuickReference() {
   );
 }
 
+// Bump when the screenshots in public/guide are retaken, so browsers drop the day-long cached copies.
+const SHOT_VERSION = "4";
+
 const link = "inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent";
 
 type ShownStep = Step;
 
 /** One workflow: its picture, the idea, what to do, the words it uses and good habits. Clicking the screenshot opens the gallery. */
-const StepArticle = memo(function StepArticle({ step, n, total, role, shotDir, caption, onShot, pages }: { step: ShownStep; n: number; total: number; role: Kind; shotDir: string; caption: string; onShot: (n: number) => void; pages: { href: string; label: string }[] }) {
+const StepArticle = memo(function StepArticle({ step, n, total, role, shotDir, caption, onShot, pages, publicView }: { step: ShownStep; n: number; total: number; role: Kind; shotDir: string; caption: string; onShot: (n: number) => void; pages: { href: string; label: string }[]; publicView: boolean }) {
   const mine = step.pages.filter((p) => pages.some((x) => x.href === p.href));
   // The markers for this account (a role that has no such control gets no marker for it); the Team Member pictures are not marked where they differ.
   const marks = (MARKS[step.id] ?? []).filter((m) => !m.kinds || m.kinds.includes(role));
   return (
-    <article id={`step-${step.id}`} aria-labelledby={`h-${step.id}`} className="flex scroll-mt-4 flex-col gap-4 border-t border-border pt-6 [contain-intrinsic-size:auto_60rem] [content-visibility:auto]">
+    <article id={`step-${step.id}`} aria-labelledby={`h-${step.id}`} className="flex scroll-mt-4 flex-col gap-3 border-t border-border pt-5 [contain-intrinsic-size:auto_60rem] [content-visibility:auto]">
       <header>
         <p className="text-xs font-medium uppercase tracking-wide text-muted">Step {n} of {total}</p>
         <h3 id={`h-${step.id}`} className="mt-0.5 text-xl font-semibold tracking-tight">{step.title}</h3>
         <p className="mt-0.5 text-sm text-muted">{step.lead}</p>
       </header>
 
+      {/* Wide screens: the pictures on the left, the words on the right, so a step is one screenful instead of three. */}
+      <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-3">
       <div className="flex justify-center rounded-xl border border-border bg-background/50 p-3">
         <step.Art role={role} />
       </div>
 
-      <figure className="flex flex-col gap-2">
+      <figure className="mx-auto flex w-full max-w-4xl flex-col gap-2">
         <button type="button" onClick={() => onShot(n - 1)} aria-label={`Enlarge: ${caption}`} className="group overflow-hidden rounded-xl border border-border text-left shadow-sm focus-visible:outline-2 focus-visible:outline-accent">
           <div className="flex items-center gap-1.5 border-b border-border bg-hover px-3 py-2" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
@@ -337,28 +347,32 @@ const StepArticle = memo(function StepArticle({ step, n, total, role, shotDir, c
             <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
             <span className="ml-auto text-[11px] text-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Click to enlarge</span>
           </div>
-          {/* The screenshot taken at the size of this screen: phone, tablet or desktop (tall pages scroll inside the frame on small screens). */}
-          <div className={`max-h-[34rem] overflow-hidden ${marks.length ? "lg:max-h-none" : "lg:max-h-[40rem]"}`}>
+          {/* The screenshot taken at the size of this screen: phone, tablet or desktop (a tall page scrolls inside the frame, so no screenshot makes the guide long; click it to see it whole). */}
+          <div className="max-h-[26rem] overflow-y-auto overscroll-contain sm:max-h-[28rem] lg:max-h-[32rem]">
             <picture>
-              <source media="(max-width: 639px)" srcSet={`/guide/${shotDir}/${step.id}-mobile.webp`} />
-              <source media="(max-width: 1023px)" srcSet={`/guide/${shotDir}/${step.id}-tablet.webp`} />
-              <img src={`/guide/${shotDir}/${step.id}.webp`} alt={caption} loading="lazy" decoding="async" className="block h-auto w-full" />
+              <source media="(max-width: 639px)" srcSet={`/guide/${shotDir}/${step.id}-mobile.webp?v=${SHOT_VERSION}`} />
+              <source media="(max-width: 1023px)" srcSet={`/guide/${shotDir}/${step.id}-tablet.webp?v=${SHOT_VERSION}`} />
+              <img src={`/guide/${shotDir}/${step.id}.webp?v=${SHOT_VERSION}`} alt={caption} loading="lazy" decoding="async" className="block h-auto w-full" />
             </picture>
           </div>
         </button>
         <figcaption className="text-xs text-muted">{caption} Shown with sample data.</figcaption>
-        {marks.length > 0 && (
-          <ol aria-label="In this screenshot" className="mt-1 flex flex-col gap-1.5 rounded-xl border border-border bg-surface px-4 py-3">
-            <li className="list-none text-xs font-medium uppercase tracking-wide text-muted">In this screenshot</li>
-            {marks.map((m, i) => (
-              <li key={m.text} className="flex items-start gap-2.5 text-sm">
-                <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger text-[11px] font-semibold text-white ">{i + 1}</span>
-                <span className="max-w-prose">{m.text}</span>
-              </li>
-            ))}
-          </ol>
-        )}
       </figure>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-3">
+        {marks.length > 0 && (
+  <ol aria-label="In this screenshot" className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface px-4 py-3">
+    <li className="list-none text-xs font-medium uppercase tracking-wide text-muted">In this screenshot</li>
+    {marks.map((m, i) => (
+      <li key={m.text} className="flex items-start gap-2.5 text-sm">
+        <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger text-[11px] font-semibold text-white ">{i + 1}</span>
+        <span className="max-w-prose">{m.text}</span>
+      </li>
+    ))}
+  </ol>
+)}
+
 
       <section aria-label="The idea" className="flex flex-col gap-2">
         <h4 className="text-sm font-semibold">The idea</h4>
@@ -386,7 +400,7 @@ const StepArticle = memo(function StepArticle({ step, n, total, role, shotDir, c
             <span aria-hidden className="text-muted transition-transform duration-150 group-open:rotate-180">⌄</span>
           </summary>
           <div className="flex flex-col gap-4 border-t border-border p-4">
-      <Preview id={step.id} />
+      <Preview id={step.id} publicView={publicView} />
 
       {(TERMS[step.id]?.terms.length ?? 0) > 0 && (
         <section aria-label="Key terms" className="flex flex-col gap-2">
@@ -415,6 +429,9 @@ const StepArticle = memo(function StepArticle({ step, n, total, role, shotDir, c
         </details>
       )}
 
+      </div>
+      </div>
+
       {mine.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-muted">Open</span>
@@ -430,27 +447,33 @@ const StepArticle = memo(function StepArticle({ step, n, total, role, shotDir, c
   );
 });
 
-export default function GuidePage() {
+/** `publicView`: the signed-out page at /how-it-works, which shows the Team Member flow and no links into the app. */
+export default function GuidePage({ publicView = false }: { publicView?: boolean }) {
   const { user, isAdmin, isSuperAdmin } = useAuth();
   const kind: Kind = isSuperAdmin ? "Super Admin" : isAdmin ? "Admin" : "User";
   // Each person sees screens from their own role: the Super Admin, an Admin and a Team Member have different menus and pages.
   const shotDir = isSuperAdmin ? "super" : isAdmin ? "admin" : "user";
   // Only the workflows for the person signed in: Admins and the Super Admin see all of them; a Team Member only the ones that are theirs, worded for them.
   const steps = useMemo(() => STEPS.filter((s) => isAdmin || !s.adminOnly).map((s) => (isAdmin || !s.member ? s : { ...s, ...s.member })), [isAdmin]);
-  const pages = usePageList();
+  const ownPages = usePageList();
+  const pages = publicView ? [] : ownPages;
   const caption = (id: string) => (isSuperAdmin && SUPER_SHOTS[id]) || SHOTS[id];
 
-  const items: GalleryItem[] = steps.map((s) => ({ src: `/guide/${shotDir}/${s.id}.webp`, alt: caption(s.id) }));
+  const items: GalleryItem[] = steps.map((s) => ({ src: `/guide/${shotDir}/${s.id}.webp?v=${SHOT_VERSION}`, alt: caption(s.id) }));
   const [viewing, setViewing] = useState<number | null>(null);
+  // Mounted from the first click on, and kept, so closing it still returns focus to the picture.
+  const [galleryUsed, setGalleryUsed] = useState(false);
+  if (viewing !== null && !galleryUsed) setGalleryUsed(true);
 
   const hasPopups = POPUPS.some((p) => p.kinds.includes(kind));
   const groups: TocGroup[] = [
     { id: "roles", label: "What you can do", items: [] },
     { id: "workflows", label: "Workflows", items: [{ id: "life", label: "The life of a task" }, { id: "flow", label: "The flow, step by step" }, ...steps.map((s) => ({ id: `step-${s.id}`, label: s.title }))] },
     { id: "quick", label: "Quick reference", items: [] },
+    { id: "colours", label: "Colours and icons", items: [{ id: "colours-status", label: "Status and priority" }, { id: "colours-sprint", label: "Sprint and the grip" }] },
     ...(hasPopups ? [{ id: "popups", label: "Pop-ups and windows", items: [] }] : []),
     { id: "errors", label: "Errors and warnings", items: [] },
-    { id: "pages", label: "Page reference", items: [] },
+    ...(publicView ? [] : [{ id: "pages", label: "Page reference", items: [] }]),
   ];
 
   // A link with #section opens at that section.
@@ -463,26 +486,22 @@ export default function GuidePage() {
     return () => clearTimeout(t);
   }, []);
 
-  // The floating "back to top" button: after 240px of scroll, and not while a window is open.
-  const [far, setFar] = useState(false);
-  useEffect(() => {
-    const on = () => setFar(window.scrollY > 240);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Workflow Guide" description={isAdmin ? "Your guide to work: the whole flow, one step at a time, from setting up the team to closing a sprint." : "Your guide to work: your part of the flow, one step at a time."} />
+      <PageHeader icon={<BookOpenIcon width={22} height={22} />} title="Workflow Guide" description={isAdmin ? "Your guide to work: the whole flow, one step at a time, from setting up the team to closing a sprint." : "Your guide to work: your part of the flow, one step at a time."} />
       <p className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-muted">
-        You are signed in as <span className="font-medium text-foreground">{user?.name}</span> ({kind}{user?.team ? `, ${user.team}` : ""}). This guide shows only what your account can do.
+        {publicView ? (
+          <>This is the <span className="font-medium text-foreground">Team Member</span> flow. Sign in to see the guide for your own role, with links to your pages.</>
+        ) : (
+          <>You are signed in as <span className="font-medium text-foreground">{user?.name}</span> ({kind}{user?.team ? `, ${user.team}` : ""}). This guide shows only what your account can do. The sidebar groups pages as Planning, Work &amp; Team and Manage (Manage is for Admins).</>
+        )}
       </p>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <GuideToc groups={groups} />
 
-        <div className="flex min-w-0 flex-col gap-10">
+        <div className="flex min-w-0 flex-col gap-8">
           <section id="roles" aria-labelledby="roles-h" className="flex scroll-mt-4 flex-col gap-3">
             <div>
               <h2 id="roles-h" className="text-lg font-semibold tracking-tight">What you can do</h2>
@@ -507,34 +526,24 @@ export default function GuidePage() {
               <h3 className="text-base font-semibold">The flow, step by step</h3>
               <FlowChart
                 onGo={goTo}
-                cards={steps.map((s) => ({ id: s.id, title: s.title, lead: s.lead, img: `/guide/${shotDir}/${s.id}-thumb.webp`, href: s.pages.find((p) => pages.some((x) => x.href === p.href))?.href }))}
+                cards={steps.map((s) => ({ id: s.id, title: s.title, lead: s.lead, img: `/guide/${shotDir}/${s.id}-thumb.webp?v=${SHOT_VERSION}`, href: s.pages.find((p) => pages.some((x) => x.href === p.href))?.href }))}
               />
             </div>
             {steps.map((s, i) => (
-              <StepArticle key={s.id} step={s} n={i + 1} total={steps.length} role={kind} shotDir={shotDir} caption={caption(s.id)} onShot={setViewing} pages={pages} />
+              <StepArticle key={s.id} step={s} n={i + 1} total={steps.length} role={kind} shotDir={shotDir} caption={caption(s.id)} onShot={setViewing} pages={pages} publicView={publicView} />
             ))}
           </section>
 
           <div id="quick" className="scroll-mt-4"><QuickReference /></div>
+          <Colours />
           <Popups kind={kind} />
           <Problems kind={kind} />
           <PageCards pages={pages} />
         </div>
       </div>
 
-      <GuideGallery items={items} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
+      {galleryUsed && <GuideGallery items={items} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />}
 
-      {far && viewing === null && (
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-          aria-label="Back to top"
-          title="Back to top"
-          className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-lg shadow-menu transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          ↑
-        </button>
-      )}
     </div>
   );
 }

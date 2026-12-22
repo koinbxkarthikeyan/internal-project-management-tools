@@ -1,5 +1,6 @@
 import FilterBar, { DateRangeFilter, FilterPill } from "@/components/ui/FilterBar";
 import BacklogSearch from "./BacklogSearch";
+import { GROUP_OPTIONS, type GroupMode } from "../teamGroups";
 
 export type FilterState = {
   query: string;
@@ -7,6 +8,8 @@ export type FilterState = {
   priority: string;
   owner: string;
   sprint: string;
+  /** Lists the tasks under their team (the rows are not filtered). */
+  group: GroupMode;
   /** Deadline range, ISO dates (inclusive); empty = unbounded. */
   deadlineFrom: string;
   deadlineTo: string;
@@ -18,6 +21,7 @@ export const EMPTY_FILTERS: FilterState = {
   priority: "",
   owner: "",
   sprint: "",
+  group: "",
   deadlineFrom: "",
   deadlineTo: "",
 };
@@ -51,6 +55,7 @@ export default function BacklogFilters({ filters, onChange, options }: BacklogFi
       {SELECTS.map(({ key, label }) => (
         <FilterPill key={key} label={label} value={filters[key]} onChange={(v) => onChange({ ...filters, [key]: v })} options={options[key]} />
       ))}
+      <FilterPill label="Group" value={filters.group} onChange={(group) => onChange({ ...filters, group: group as GroupMode })} options={GROUP_OPTIONS} />
     </FilterBar>
   );
 }

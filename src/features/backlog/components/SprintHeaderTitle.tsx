@@ -18,7 +18,7 @@ type SprintHeaderTitleProps = {
 };
 
 const action =
-  "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent";
+  "inline-flex items-center gap-1 rounded-md p-1.5 text-xs sm:px-1.5 sm:py-0.5 text-muted hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent";
 
 const pill = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium";
 
@@ -32,14 +32,14 @@ export default function SprintHeaderTitle({ sprint, onEdit, onDelete, onClose, o
       >
         {sprintLabel(sprint.name)}
         {sprint.start && sprint.end && (
-          <span className="text-xs font-normal text-muted">
+          <span className="hidden text-xs font-normal text-muted sm:inline">
             {formatDeadline(sprint.start)} – {formatDeadline(sprint.end)}
           </span>
         )}
       </h2>
       {sprint.status && (
         <span
-          className={`${pill} ${
+          className={`${pill} max-sm:px-1.5 ${
             sprint.status === "Active"
               ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
               : sprint.status === "Paused"
@@ -51,7 +51,7 @@ export default function SprintHeaderTitle({ sprint, onEdit, onDelete, onClose, o
             className={`h-1.5 w-1.5 rounded-full ${sprint.status === "Active" ? "bg-emerald-500" : sprint.status === "Paused" ? "bg-amber-500" : "bg-slate-400"}`}
             aria-hidden="true"
           />
-          {sprint.status === "Paused" ? "Planned" : sprint.status}
+          <span className="hidden sm:inline">{sprint.status === "Paused" ? "Planned" : sprint.status}</span>
         </span>
       )}
       {sprint.name !== "Unplanned" && (
@@ -59,7 +59,7 @@ export default function SprintHeaderTitle({ sprint, onEdit, onDelete, onClose, o
           {sprint.status === "Active" && (
             <button type="button" onClick={() => onClose(sprint)} aria-label={`Close ${sprint.name}`} className={`${action} hover:text-accent`}>
               <CheckCircleIcon width={14} height={14} />
-              Close sprint
+              <span className="hidden sm:inline">Close sprint</span>
             </button>
           )}
           {sprint.status === "Paused" && onStart && (
@@ -72,7 +72,7 @@ export default function SprintHeaderTitle({ sprint, onEdit, onDelete, onClose, o
               className={`${action} hover:text-accent disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <CheckCircleIcon width={14} height={14} />
-              Start sprint
+              <span className="hidden sm:inline">Start sprint</span>
             </button>
             </DisabledTip>
           )}
@@ -81,7 +81,7 @@ export default function SprintHeaderTitle({ sprint, onEdit, onDelete, onClose, o
             <>
               <button type="button" onClick={() => onEdit(sprint)} aria-label={`Edit ${sprint.name}`} className={`${action} hover:text-accent`}>
                 <EditIcon width={14} height={14} />
-                Edit
+                <span className="hidden sm:inline">Edit</span>
               </button>
               <button
                 type="button"
@@ -90,7 +90,7 @@ export default function SprintHeaderTitle({ sprint, onEdit, onDelete, onClose, o
                 className={`${action} hover:text-red-600 dark:hover:text-red-300`}
               >
                 <TrashIcon width={14} height={14} />
-                Delete
+                <span className="hidden sm:inline">Delete</span>
               </button>
             </>
           )}

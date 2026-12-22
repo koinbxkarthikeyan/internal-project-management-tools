@@ -1,9 +1,9 @@
 "use client";
 
-import { TaskAssignees } from "@/components/ui/AssigneeStack";
+import { QuickAssignees, QuickPriority, QuickStatus } from "./QuickEdit";
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import PersonLabel from "@/components/ui/PersonLabel";
-import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
+import { TypeLabel } from "@/components/ui/Badge";
 import type { BacklogItemData } from "@/types/backlog";
 import { formatDeadline } from "../utils";
 import { useBacklog } from "../context/BacklogContext";
@@ -81,13 +81,13 @@ export default function BacklogItem({ item, actions, leaving = false, index = 0 
         <div className="flex items-center justify-between gap-3 md:contents">
           <span className="text-xs text-muted md:hidden">Priority</span>
           <div>
-            <PriorityBadge priority={item.priority} />
+            <QuickPriority item={item} />
           </div>
         </div>
         <div className="flex items-center justify-between gap-3 md:contents">
           <span className="text-xs text-muted md:hidden">Status</span>
           <div>
-            <StatusBadge status={item.status} />
+            <QuickStatus item={item} />
           </div>
         </div>
         <div className="flex items-center justify-between gap-3 md:contents">
@@ -106,7 +106,7 @@ export default function BacklogItem({ item, actions, leaving = false, index = 0 
         </div>
         <div className="flex items-center justify-between gap-3 md:contents">
           <span className="text-xs text-muted md:hidden">Assignee</span>
-          <TaskAssignees item={item} size={24} />
+          <QuickAssignees item={item} size={20} />
         </div>
         <div className="flex items-center justify-between gap-3 md:contents">
           <span className="text-xs text-muted md:hidden">Expected ETA</span>

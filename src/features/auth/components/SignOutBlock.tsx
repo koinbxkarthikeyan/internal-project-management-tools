@@ -83,13 +83,14 @@ export default function SignOutBlock() {
     setPos({
       left: r.left,
       bottom: window.innerHeight - r.top + 8,
-      width: Math.max(r.width, 256),
+      width: 191, // fixed width of the account menu
       zone: (trigger.current?.closest(".sb-pad")?.previousElementSibling ?? trigger.current?.closest("aside"))?.getBoundingClientRect() ?? null,
     });
   };
+  // The theme in use now; read only while the menu is open (so never on the server).
+  const dark = pos !== null && document.documentElement.classList.contains("dark");
   const item =
     "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-foreground transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent";
-  const current = THEMES.find((t) => t.value === preference)?.label ?? "System";
 
   return (
     <div className="border-t border-border pt-2">
@@ -130,12 +131,9 @@ export default function SignOutBlock() {
               style={{ left: pos.left, bottom: pos.bottom, width: pos.width }}
               className="fixed z-[60] rounded-2xl border border-border bg-surface p-2 shadow-xl"
             >
-              <div className="flex items-center gap-3 border-b border-border px-3 pb-3 pt-2">
-                <Avatar name={user.name} size="h-10 w-10" />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{user.name}</p>
-                  <p className="truncate text-xs text-muted">{user.email}</p>
-                </div>
+              <div className="min-w-0 border-b border-border px-3 pb-3 pt-2">
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                <p className="truncate text-xs text-muted">{user.email}</p>
               </div>
               <div className="mt-2 flex flex-col gap-0.5">
                 {/* Theme opens a small list to the right on hover (or focus, or a click). */}
@@ -154,9 +152,10 @@ export default function SignOutBlock() {
                     onFocus={() => setThemeOpen(true)}
                     className={`${item} ${themeOpen ? "bg-hover" : ""}`}
                   >
-                    <MoonIcon width={16} height={16} className="text-accent" />
+                    {/* The icon and the label show the theme in use now (a sun / "Light", a moon / "Dark"), whatever the preference is; the list beside it still picks System, Light or Dark. */}
+                    {dark ? <MoonIcon width={16} height={16} className="text-muted" /> : <SunIcon width={16} height={16} className="text-muted" />}
                     <span>Theme</span>
-                    <span className="ml-auto text-xs text-muted">{current}</span>
+                    <span className="ml-auto text-xs text-muted">{dark ? "Dark" : "Light"}</span>
                     <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-muted">
                       <path d="m8 5 5 5-5 5" />
                     </svg>
@@ -185,15 +184,6 @@ export default function SignOutBlock() {
                   )}
                 </div>
                 <Link
-                  href="/guide"
-                  role="menuitem"
-                  onClick={close}
-                  className={item}
-                >
-                  <BookOpenIcon width={16} height={16} className="text-muted" />
-                  Workflow Guide
-                </Link>
-                <Link
                   href="/settings"
                   role="menuitem"
                   onClick={close}
@@ -201,6 +191,15 @@ export default function SignOutBlock() {
                 >
                   <SettingsIcon width={16} height={16} className="text-muted" />
                   Settings
+                </Link>
+                <Link
+                  href="/guide"
+                  role="menuitem"
+                  onClick={close}
+                  className={item}
+                >
+                  <BookOpenIcon width={16} height={16} className="text-muted" />
+                  Workflow Guide
                 </Link>
                 <button
                   type="button"
@@ -212,7 +211,7 @@ export default function SignOutBlock() {
                   }}
                   className={item}
                 >
-                  <LogoutIcon width={16} height={16} className="text-danger" />
+                  <LogoutIcon width={16} height={16} className="text-muted" />
                   Sign Out
                 </button>
               </div>

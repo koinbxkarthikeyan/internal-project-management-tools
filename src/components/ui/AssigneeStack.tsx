@@ -20,7 +20,7 @@ export const assigneePeople = (names: string | undefined, users: readonly { name
  * The people on a task. The list the table loads may not carry them (only the task's own detail does), so when the row has none, they are looked up by user id, and failing that read
  * from the task's detail (shared and kept for a minute, so each task is asked for once). A task that really has nobody stays empty.
  */
-function useTaskAssignees(item: Pick<BacklogItemData, "id" | "assignees" | "assigneeIds">): Assignee[] {
+export function useTaskAssignees(item: Pick<BacklogItemData, "id" | "assignees" | "assigneeIds">): Assignee[] {
   const users = useUsers();
   const [fromDetail, setFromDetail] = useState<string>();
   const byId = (item.assigneeIds ?? []).map((id) => users.find((u) => u.id === String(id))?.name).filter(Boolean).join(", ");

@@ -1,6 +1,6 @@
 "use client";
 
-import { TaskAssignees } from "@/components/ui/AssigneeStack";
+import { QuickAssignees, QuickPriority, QuickStatus } from "@/features/backlog/components/QuickEdit";
 import { Fragment, useEffect, useState, type KeyboardEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
@@ -8,7 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import PageSkeleton from "@/components/layout/PageSkeleton";
 import { useTabKeys } from "@/hooks/useTabKeys";
 import { useMinWidth } from "@/hooks/useMinWidth";
-import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
+import { TypeLabel } from "@/components/ui/Badge";
 import { DisabledTip } from "@/components/ui/DisabledTip";
 import EmptyState from "@/components/ui/EmptyState";
 import { useQueryState } from "@/hooks/useQueryState";
@@ -22,6 +22,9 @@ import MyTaskBoard from "./MyTaskBoard";
 import { TaskDetailsBody, useOpenKey } from "./TaskPopover";
 import { ChevronRightIcon, ListIcon } from "@/components/ui/icons";
 import FilterBar, { FilterPill } from "@/components/ui/FilterBar";
+import GroupRow from "@/components/ui/GroupRow";
+import { useUsers } from "@/features/users/hooks/useUsers";
+import { GROUP_OPTIONS, groupByTeam, type GroupMode } from "@/features/backlog/teamGroups";
 import BacklogSearch from "@/features/backlog/components/BacklogSearch";
 import { PRIORITIES, STATUS_OPTIONS } from "@/constants/backlog-options";
 import { sprintLabel, statusLabel } from "@/constants/backlog-options";
@@ -75,6 +78,8 @@ export default function MyTaskPage() {
   useEffect(() => {
     if (scope) void loadMine(scope);
   }, [scope, loadMine]);
+  // After a quick change the page reloads its own lists (a task may move between My tasks / Lead / Unassigned).
+  const refreshMine = () => void loadMine(scope, true);
   const mineReady = mineStore.scope === scope && mineStore.status === "ready";
   const mineFailed = mineStore.scope === scope && mineStore.status === "error";
   const fresh = (list: BacklogItemData[]) => list.map((m) => shared.find((s) => s.id === m.id) ?? m);
@@ -116,14 +121,21 @@ export default function MyTaskPage() {
   const [fStatus, setFStatus] = useState("");
   const [fPriority, setFPriority] = useState("");
   const [fAssignee, setFAssignee] = useState("");
+  const [fGroup, setFGroup] = useState<GroupMode>("");
+  const users = useUsers();
   const namesOf = (t: BacklogItemData) => (t.assignees ?? "").split(",").map((n) => n.trim()).filter(Boolean);
   const assigneeOptions = [...new Set(tabList.flatMap(namesOf))].sort((a, b) => a.localeCompare(b));
   const query = q.trim().toLowerCase();
   const shown = tabList.filter(
     (t) => (!query || t.id.toLowerCase().includes(query) || t.title.toLowerCase().includes(query)) && (view === "board" || !fStatus || t.status === fStatus) && (!fPriority || t.priority === fPriority) && (!fAssignee || namesOf(t).includes(fAssignee)),
   );
-  const filterCount = [view === "board" ? "" : fStatus, fPriority, fAssignee].filter(Boolean).length + (query ? 1 : 0);
-  const clearFilters = () => (setQ(""), setFStatus(""), setFPriority(""), setFAssignee(""));
+  const filterCount = [view === "board" ? "" : fStatus, view === "board" ? "" : fGroup, fPriority, fAssignee].filter(Boolean).length + (query ? 1 : 0);
+  // The list can be grouped under each team (a task with people from two teams is under both); the board keeps its status columns.
+  const rows: { key: string; item?: BacklogItemData; head?: { team: string; count: number } }[] =
+    fGroup && view !== "board"
+      ? groupByTeam(shown, fGroup, users).flatMap((g) => [{ key: `g:${g.team}`, head: { team: g.team, count: g.items.length } }, ...g.items.map((item) => ({ key: `${g.team}:${item.id}`, item }))])
+      : shown.map((item) => ({ key: item.id, item }));
+  const clearFilters = () => (setQ(""), setFStatus(""), setFPriority(""), setFAssignee(""), setFGroup(""));
   // A task assigned to me gets the accent bar on its board card.
   const assignedToMe = (t: BacklogItemData) => !!user && ((t.assigneeIds ?? []).map(String).includes(String(user.id)) || namesOf(t).some((n) => n.toLowerCase() === user.name.toLowerCase()));
   // Every task here is in the running sprint, so a task in my own lists can be moved by me, whether I lead it or am only one of its assigned users (the list's own "read only" flag is not used for these).
@@ -227,6 +239,7 @@ export default function MyTaskPage() {
         {view !== "board" && <FilterPill label="Status" value={fStatus} onChange={setFStatus} options={STATUS_OPTIONS} />}
         <FilterPill label="Priority" value={fPriority} onChange={setFPriority} options={PRIORITIES.filter((p) => p !== "Not set")} />
         <FilterPill label="Assignee" value={fAssignee} onChange={setFAssignee} options={assigneeOptions} />
+        {view !== "board" && <FilterPill label="Group" value={fGroup} onChange={(v) => setFGroup(v as GroupMode)} options={GROUP_OPTIONS} />}
       </FilterBar>
       {shown.length > 0 && view === "board" ? (
         <MyTaskBoard
@@ -235,6 +248,7 @@ export default function MyTaskPage() {
           caption={copy.caption}
           canMove={canMove}
           assignedToMe={assignedToMe}
+          onSaved={refreshMine}
           onMove={async (item, status, reason) => {
             const saved = await leadUpdateItem(item.id, { status, comment: reason });
             if (saved) toast.show(`${item.title} moved to ${statusLabel(status)}`);
@@ -262,8 +276,10 @@ export default function MyTaskPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {shown.map((item) => (
-                  <Fragment key={item.id}>
+                {rows.map(({ key, item, head }) => !item ? (
+                  <GroupRow key={key} team={head!.team} count={head!.count} colSpan={8} />
+                ) : (
+                  <Fragment key={key}>
                   <tr
                     data-task={item.id}
                     tabIndex={0}
@@ -294,14 +310,14 @@ export default function MyTaskPage() {
                     </td>
                     <td data-label="Type" className="whitespace-nowrap px-4 py-2 text-muted"><TypeLabel type={item.type} /></td>
                     <td data-label="Priority" className="px-4 py-2">
-                      <PriorityBadge priority={item.priority} />
+                      <QuickPriority item={item} onSaved={refreshMine} />
                     </td>
                     <td data-label="Status" className="px-4 py-2">
-                      <StatusBadge status={item.status} />
+                      <QuickStatus item={item} onSaved={refreshMine} />
                     </td>
                     <td data-label="Sprint" className="whitespace-nowrap px-4 py-2 text-muted">{sprintLabel(item.sprint)}</td>
                     <td data-label="Assignee" className="px-4 py-2">
-                      <TaskAssignees passive item={item} size={24} />
+                      <QuickAssignees passive item={item} size={20} onSaved={refreshMine} />
                     </td>
                     <td data-label="Expected ETA (Estimated Time of Arrival)" className="whitespace-nowrap px-4 py-2 text-muted">
                       {item.deadline ? <time dateTime={item.deadline}>{formatDeadline(item.deadline)}</time> : "–"}

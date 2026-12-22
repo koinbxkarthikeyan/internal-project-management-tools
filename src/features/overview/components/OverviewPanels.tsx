@@ -3,17 +3,20 @@ import EmptyState from "@/components/ui/EmptyState";
 import { statusLabel } from "@/constants/backlog-options";
 import { formatDeadline } from "@/features/backlog/utils";
 import { formatHours, formatDay } from "@/features/work/utils";
-import type { BacklogItemData, Status } from "@/types/backlog";
+import type { BacklogItemData, Priority, Status } from "@/types/backlog";
 import type { WorkEntry } from "@/types/work";
 import type { Activity } from "../stats";
 
-const card = "rounded-2xl border border-border bg-surface p-5";
+const card = "rounded-xl border border-border bg-surface p-4 shadow-sm";
 /** The hues of the status badges (slate, violet, rose, amber, emerald), as the fills of the status chart. */
 export const STATUS_COLOR: Record<Status, string> = { Open: "#64748b", "In progress": "#8b5cf6", Blocked: "#f43f5e", "On hold": "#f59e0b", Completed: "#10b981" };
 
+/** The hues of the priority badges (red, orange, blue, teal, grey), as the dots and bars of the priority breakdown. */
+export const PRIORITY_COLOR: Record<Priority, string> = { Critical: "#ef4444", High: "#f97316", Medium: "#3b82f6", Low: "#14b8a6", "Not set": "#94a3b8" };
+
 export function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section className={`${card} flex min-w-0 flex-col gap-4`}>
+    <section className={`${card} flex min-w-0 flex-col gap-3`}>
       <div>
         <h2 className="text-sm font-semibold">{title}</h2>
         {note && <p className="mt-0.5 text-xs text-muted">{note}</p>}
@@ -25,7 +28,7 @@ export function Panel({ title, note, children }: { title: string; note?: string;
 
 export function StatCard({ label, value, hint, tone = "text-foreground" }: { label: string; value: ReactNode; hint?: string; tone?: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-surface p-4">
+    <div className="min-w-0 rounded-xl border border-border bg-surface p-4 shadow-sm">
       <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className={`mt-1 truncate text-xl font-semibold tabular-nums ${tone}`}>{value}</dd>
       {hint && <p className="mt-0.5 truncate text-xs text-muted">{hint}</p>}
@@ -89,9 +92,9 @@ export function BarChart({ bars, label }: { bars: { key: string; label: string; 
 export function RecentWork({ entries, sprintName }: { entries: readonly WorkEntry[]; sprintName: (id: string) => string }) {
   if (entries.length === 0) return <EmptyState compact title="No work logged" description="Entries you add on Log Work Sprint show here." />;
   return (
-    <ul className="divide-y divide-border text-sm">
+    <ul className="divide-y divide-border/60 text-sm">
       {entries.map((e) => (
-        <li key={e.id} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+        <li key={e.id} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
           <span className="min-w-0">
             <span className="block truncate font-medium">{e.task || "Other work"}</span>
             <span className="block truncate text-xs text-muted">
@@ -108,9 +111,9 @@ export function RecentWork({ entries, sprintName }: { entries: readonly WorkEntr
 export function RecentCompleted({ tasks }: { tasks: readonly BacklogItemData[] }) {
   if (tasks.length === 0) return <EmptyState compact title="Nothing completed yet" description="Tasks you finish show here." />;
   return (
-    <ul className="divide-y divide-border text-sm">
+    <ul className="divide-y divide-border/60 text-sm">
       {tasks.map((t) => (
-        <li key={t.id} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+        <li key={t.id} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
           <span className="min-w-0 truncate font-medium">{t.title}</span>
           <span className="shrink-0 text-xs text-muted">{t.completed ? formatDeadline(t.completed) : ""}</span>
         </li>
@@ -122,9 +125,9 @@ export function RecentCompleted({ tasks }: { tasks: readonly BacklogItemData[] }
 export function ActivityList({ activity }: { activity: readonly Activity[] }) {
   if (activity.length === 0) return <EmptyState compact title="No recent activity" description="Assignments, status changes and logged work show here." />;
   return (
-    <ul className="max-h-96 divide-y divide-border overflow-y-auto pr-2 text-sm">
+    <ul className="max-h-96 divide-y divide-border/60 overflow-y-auto pr-2 text-sm">
       {activity.map((a, i) => (
-        <li key={`${a.at}-${i}`} className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0">
+        <li key={`${a.at}-${i}`} className="flex items-baseline justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
           <span className="min-w-0">
             <span className="block text-xs font-medium text-accent">{a.kind}</span>
             <span className="block break-words">{a.text}</span>

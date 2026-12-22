@@ -1,12 +1,16 @@
 "use client";
 
-import { TaskAssignees } from "@/components/ui/AssigneeStack";
+import { EyeIcon } from "@/components/ui/icons";
+import { QuickAssignees, QuickPriority, QuickStatus } from "./QuickEdit";
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useHoverTip } from "@/components/ui/HoverTip";
 import PersonLabel from "@/components/ui/PersonLabel";
-import { PriorityBadge, StatusBadge, TypeLabel } from "@/components/ui/Badge";
+import { TypeLabel } from "@/components/ui/Badge";
 import type { BacklogItemData } from "@/types/backlog";
 import { formatDeadline } from "../utils";
+import GroupRow from "@/components/ui/GroupRow";
+import { useUsers } from "@/features/users/hooks/useUsers";
+import { groupByTeam, type GroupMode } from "../teamGroups";
 
 type SprintItemsTableProps = {
   items: readonly BacklogItemData[];
@@ -26,6 +30,8 @@ type SprintItemsTableProps = {
   readOnly?: boolean;
   /** A line under the title for a task that was carried between sprints ("Carried forward to BLG-12 · Sprint 10"), or nothing. */
   carryNote?: (item: BacklogItemData) => string | undefined;
+  /** Lists the tasks under their team's heading (a task with people from two teams is under both). */
+  groupBy?: GroupMode;
 };
 
 const head = "px-4 py-2.5 text-left";
@@ -53,7 +59,8 @@ function TaskGrip({ kind }: { kind: GripKind }) {
 }
 
 /** The tasks of one sprint as a table (Title, Type, Priority, Status, Owner, Deadline). Click a row to open it. */
-export default function SprintItemsTable({ items, onOpen, onView, onStep, onDropRow, onDragItem, draggingId, readOnly = false, carryNote }: SprintItemsTableProps) {
+export default function SprintItemsTable({ items, onOpen, onView, onStep, onDropRow, onDragItem, draggingId, readOnly = false, carryNote, groupBy = "" }: SprintItemsTableProps) {
+  const users = useUsers();
   // Where a dragged row would land: before or after the row under the pointer (this list only).
   const [hover, setHover] = useState<{ id: string; after: boolean } | null>(null);
   const dragTip = useHoverTip();
@@ -72,7 +79,7 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
     // About 10 rows are visible; the rest scroll inside the table, with the header kept in view.
     <div className="rt-box"><div className="table-scroll" style={{ "--row-h": "3.1rem" } as CSSProperties}>
       {dragTip.bubble}
-      <table className="rt w-full min-w-[44rem] text-sm">
+      <table className="rt rt-icons w-full min-w-[44rem] text-sm">
         <caption className="sr-only">Tasks in this sprint</caption>
         <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-border bg-background/60 text-xs font-medium uppercase tracking-wide text-muted">
@@ -87,12 +94,24 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {items.map((item) => {
+          {groupBy
+            ? groupByTeam(items, groupBy, users).flatMap((g) => [
+                <GroupRow key={`g:${g.team}`} team={g.team} count={g.items.length} colSpan={onView ? 8 : 7} />,
+                ...g.items.map((i) => row(i, `${g.team}:${i.id}`)),
+              ])
+            : items.map((i) => row(i, i.id))}
+        </tbody>
+      </table>
+    </div>
+</div>
+  );
+
+  function row(item: BacklogItemData, key: string) {
             const draggable = !!onStep && !readOnly;
             const target = hover?.id === item.id && ownDrag && draggingId !== item.id ? hover : null;
             return (
             <tr
-              key={item.id}
+              key={key}
               draggable={draggable}
               // A row that can be dragged to another sprint says so on hover (not while something is being dragged, and not on rows that can't move).
               onMouseEnter={(e) => {
@@ -100,7 +119,8 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
                   dragTip.show(item.sprint === "Unplanned" ? "Drag and drop this task into an eligible sprint." : "Drag and drop this task into another eligible sprint or Backlog.", e);
                 }
               }}
-              onMouseMove={dragTip.move}
+              // A popup opened from the row (the quick-edit menus) renders in a portal, but React still sends its mouse events here: over it the hint is hidden, not shown on top of it.
+              onMouseMove={(e) => (e.currentTarget.contains(e.target as Node) ? dragTip.move(e) : dragTip.hide())}
               onMouseLeave={dragTip.hide}
               onDragStart={(e) => {
                 dragTip.hide();
@@ -148,16 +168,16 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
               </td>
               <td data-label="Type" className="whitespace-nowrap px-4 py-2 text-muted"><TypeLabel type={item.type} /></td>
               <td data-label="Priority" className="px-4 py-2">
-                <PriorityBadge priority={item.priority} />
+                <QuickPriority item={item} />
               </td>
               <td data-label="Status" className="px-4 py-2">
-                <StatusBadge status={item.status} />
+                <QuickStatus item={item} />
               </td>
               <td data-label="Owner" className="px-4 py-2">
                 <PersonLabel kind="owner" name={item.owner} />
               </td>
               <td data-label="Assignee" className="px-4 py-2">
-                <TaskAssignees passive item={item} size={24} />
+                <QuickAssignees passive item={item} size={20} />
               </td>
               <td data-label="Expected ETA" className="whitespace-nowrap px-4 py-2 text-muted">
                 <time dateTime={item.deadline}>{formatDeadline(item.deadline)}</time>
@@ -172,18 +192,14 @@ export default function SprintItemsTable({ items, onOpen, onView, onStep, onDrop
                     aria-label={`View ${item.title}`}
                     className="rounded-md px-2 py-1 text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                   >
-                    View
+                    <span className="rt-hide-card">View</span>
+                    <EyeIcon width={16} height={16} className="rt-show-card" />
                   </button>
                 </td>
               )}
             </tr>
             );
-          })}
-        </tbody>
-      </table>
-    </div>
-</div>
-  );
+  }
 }
 
 /** One compact arrow that moves the task one place up or down inside its own list. Disabled (with the reason as its tooltip) at the first / last row. */

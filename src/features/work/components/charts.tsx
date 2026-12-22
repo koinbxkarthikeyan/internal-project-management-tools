@@ -65,7 +65,7 @@ export function Donut({ data, label, children }: { data: Slice[]; label: string;
 }
 
 /** Hours per day: a line with a dashed reference line (a planned day). */
-export function LineChart({ points, reference, referenceLabel, label, color = "#22d3ee" }: { points: { x: string; y: number }[]; reference: number; referenceLabel: string; label: string; color?: string }) {
+export function LineChart({ points, reference, referenceLabel, label, color = "var(--accent)" }: { points: { x: string; y: number }[]; reference: number; referenceLabel: string; label: string; color?: string }) {
   const W = 320;
   const H = 150;
   const pad = { l: 24, r: 8, t: 10, b: 20 };
@@ -79,8 +79,8 @@ export function LineChart({ points, reference, referenceLabel, label, color = "#
       <line x1={pad.l} x2={W - pad.r} y1={y(0)} y2={y(0)} stroke="var(--border)" />
       <line x1={pad.l} x2={W - pad.r} y1={y(reference / 2)} y2={y(reference / 2)} stroke="var(--border)" />
       <text x={pad.l - 4} y={y(reference / 2) + 3} textAnchor="end" fontSize="8" fill="currentColor" opacity="0.6">{reference / 2}h</text>
-      <line x1={pad.l} x2={W - pad.r} y1={y(reference)} y2={y(reference)} stroke="#10b981" strokeDasharray="4 4" />
-      <text x={pad.l - 4} y={y(reference) + 3} textAnchor="end" fontSize="8" fill="#10b981">{referenceLabel}</text>
+      <line x1={pad.l} x2={W - pad.r} y1={y(reference)} y2={y(reference)} stroke="var(--success)" strokeDasharray="4 4" />
+      <text x={pad.l - 4} y={y(reference) + 3} textAnchor="end" fontSize="8" fill="var(--success)">{referenceLabel}</text>
       {points.length > 1 && <path d={`${path} L${x(points.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`} fill={color} opacity="0.12" />}
       <path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (

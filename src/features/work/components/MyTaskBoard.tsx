@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TaskDetailsBody, useOpenKey } from "./TaskPopover";
-import { TaskAssignees } from "@/components/ui/AssigneeStack";
-import { PriorityBadge, StatusIcon } from "@/components/ui/Badge";
+import { StatusIcon } from "@/components/ui/Badge";
+import { QuickAssignees, QuickPriority } from "@/features/backlog/components/QuickEdit";
 import EmptyState from "@/components/ui/EmptyState";
 import { TextAreaField } from "@/components/ui/FormControls";
 import { useToast } from "@/components/ui/Toast";
@@ -30,13 +30,15 @@ type Props = {
   assignedToMe: (item: BacklogItemData) => boolean;
   /** Saves the new status (with the reason, for Blocked / On hold). Resolves to whether it was saved. */
   onMove: (item: BacklogItemData, status: Status, reason: string) => Promise<boolean>;
+  /** Reloads the page's list after a quick Priority / Assignee change on a card (status is changed by dragging here). */
+  onSaved?: () => void;
 };
 
 /**
  * The same tasks as the list, as a board: one column per status, a card per task. A card opens the task like a row does. A card the person may change is dragged to another column to
  * change its status; Blocked and On hold ask why first (the same rule as the task panel). Cards they may not change cannot be picked up.
  */
-export default function MyTaskBoard({ items, onOpen, caption, canMove, assignedToMe, onMove }: Props) {
+export default function MyTaskBoard({ items, onOpen, caption, canMove, assignedToMe, onMove, onSaved }: Props) {
   const toast = useToast();
   const [dragging, setDragging] = useState<BacklogItemData | null>(null);
   const [over, setOver] = useState<Status | null>(null);
@@ -190,11 +192,11 @@ export default function MyTaskBoard({ items, onOpen, caption, canMove, assignedT
                                 <ChevronRightIcon width={12} height={12} className={`transition-transform duration-150 ${openId === item.id ? "-rotate-90" : ""}`} />
                               </button>
                             </span>
-                            <TaskAssignees passive hideEmpty item={item} size={22} />
+                            <QuickAssignees passive hideEmpty item={item} size={22} onSaved={onSaved} />
                           </span>
                           <span className="flex items-center gap-3 text-xs">
                             <span className="font-mono text-muted">{item.id}</span>
-                            <PriorityBadge priority={item.priority} />
+                            <QuickPriority item={item} onSaved={onSaved} />
                           </span>
                           <span className="flex flex-col gap-0.5 text-[11px] text-muted">
                             <span>{[item.type, sprintLabel(item.sprint)].filter(Boolean).join(" · ")}</span>

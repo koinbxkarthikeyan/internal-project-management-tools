@@ -1,4 +1,5 @@
 import { ToastProvider } from "@/components/ui/Toast";
+import ScrollNav from "@/components/layout/ScrollNav";
 import Sidebar from "@/components/layout/Sidebar";
 import AuthGate from "@/features/auth/components/AuthGate";
 import { BacklogProvider } from "@/features/backlog/context/BacklogContext";
@@ -33,6 +34,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
         <NotificationTicker />
         <BacklogDataGate>{children}</BacklogDataGate>
       </main>
+      <ScrollNav />
     </div>
     </BacklogProvider>
     </AuthGate>

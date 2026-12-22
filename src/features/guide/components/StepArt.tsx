@@ -70,7 +70,7 @@ export function SetupArt() {
   return (
     <Frame label="Set up: team members, then owners, then tasks in bulk">
       <Box x={10} y={80} w={130} h={60} title="Users" sub="sign-in accounts" tone="accent" />
-      <Box x={175} y={80} w={130} h={60} title="Owners & sprints" sub="who owns, when" tone="success" />
+      <Box x={175} y={80} w={130} h={60} title="Owners" sub="who owns, when" tone="success" />
       <Box x={340} y={80} w={130} h={60} title="Bulk upload" sub="many tasks at once" tone="warn" />
       <Arrow x1={140} y1={110} x2={173} y2={110} />
       <Arrow x1={305} y1={110} x2={338} y2={110} />
@@ -81,7 +81,7 @@ export function SetupArt() {
 
 export function BacklogArt() {
   const cards = [
-    { y: 28, t: "Mobile SMS OTP", tone: "plain" as Tone, tag: "To Do" },
+    { y: 28, t: "Sample task", tone: "plain" as Tone, tag: "To Do" },
     { y: 78, t: "Fix login redirect", tone: "plain" as Tone, tag: "On hold" },
     { y: 128, t: "Export report", tone: "plain" as Tone, tag: "Blocked" },
   ];

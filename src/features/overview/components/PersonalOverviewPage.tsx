@@ -123,9 +123,8 @@ export default function PersonalOverviewPage({ tabs }: { /** Shown in the page h
   const set = (patch: Partial<OverviewFilters>) => setFilters((f) => ({ ...f, ...patch }));
 
   return (
-    <div className="flex flex-col gap-5">
-      <GreetingBanner name={user?.name ?? ""} description="Your tasks, sprint and hours." actions={tabs} />
-      <PageFinder />
+    <div className="flex flex-col gap-6">
+      <PageFinder before={<GreetingBanner name={user?.name ?? ""} description="Your tasks, sprint and hours." actions={tabs} />} />
 
       <FilterBar
         activeCount={[filters.from || filters.to, filters.sprintId, filters.status].filter(Boolean).length}

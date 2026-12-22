@@ -1,7 +1,7 @@
 "use client";
 
 import DayField from "./DayField";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from "react";
 import { FilterIcon } from "./icons";
 
 /** Kept for a page that still lays out its own dropdowns: a full row on a phone, a fixed size from tablet up. New pages use `FilterPill`. */
@@ -58,11 +58,21 @@ export default function FilterBar({ search, activeCount, onClear, children, adva
   const [more, setMore] = useState(false);
   const moreBox = useRef<HTMLDivElement>(null);
   useDismiss(more, () => setMore(false), moreBox);
+  // The panel hangs from the right edge of "More". When that would push it past the left edge of the toolbar (the button sits near the left, as on the Overview, and the panel is wide), it hangs from the left edge instead, so it never slides under the sidebar.
+  const bar = useRef<HTMLElement>(null);
+  const morePanel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panelEl = morePanel.current;
+    const left = bar.current?.getBoundingClientRect().left;
+    if (!more || !panelEl || left === undefined || panelEl.getBoundingClientRect().left >= left) return;
+    panelEl.style.left = "0";
+    panelEl.style.right = "auto";
+  }, [more]);
   const active = activeCount > 0;
   const on = "border-accent/40 bg-accent-soft text-accent";
   const off = "border-border text-muted hover:bg-hover hover:text-foreground";
   return (
-    <section aria-label={label} className="flex flex-col gap-2">
+    <section ref={bar} aria-label={label} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2 md:[&_.field:not([role=group])]:h-9">
         {search && <div className="flex min-w-0 flex-1 basis-48 md:max-w-72 md:flex-none md:basis-72">{search}</div>}
         <button
@@ -95,7 +105,7 @@ export default function FilterBar({ search, activeCount, onClear, children, adva
                 {chevron(more)}
               </button>
               {more && (
-                <div role="dialog" aria-label="More filters" className="anim-menu-in absolute left-0 top-full z-30 mt-1.5 flex w-full flex-col gap-2 rounded-xl border border-border bg-surface p-3 shadow-menu md:left-auto md:right-0 md:w-max md:max-w-[calc(100vw-2rem)]">
+                <div ref={morePanel} role="dialog" aria-label="More filters" className="anim-menu-in absolute left-0 top-full z-30 mt-1.5 flex w-full flex-col gap-2 rounded-xl border border-border bg-surface p-3 shadow-menu md:left-auto md:right-0 md:w-max md:max-w-[calc(100vw-2rem)]">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">More filters</p>
                   <div className="flex flex-wrap items-center gap-2">{advanced}</div>
                 </div>

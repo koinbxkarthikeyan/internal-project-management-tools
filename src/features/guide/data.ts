@@ -22,18 +22,18 @@ export type Popup = { name: string; opens: string; asks: string; buttons: string
 const ALL: readonly Kind[] = ["Super Admin", "Admin", "User"];
 const ADMINS: readonly Kind[] = ["Super Admin", "Admin"];
 export const POPUPS: Popup[] = [
-  { name: "Task details", opens: "You click a task in a list or board, or press Ctrl F on an opened task", asks: "Status, dates and, for a Lead, the people. A reason is asked for Blocked or On hold", buttons: "Save changes, Close", kinds: ALL },
-  { name: "Work entry details", opens: "You open an entry on Your Logged Work", asks: "Nothing: it is for reading", buttons: "Close", kinds: ALL },
-  { name: "Keyboard shortcuts", opens: "You press ? or use the keyboard button at the top of the sidebar", asks: "Nothing: it lists the keys for your role", buttons: "Close", kinds: ALL },
-  { name: "Create backlog", opens: "Create backlog, or the B key", asks: "Title, type, priority, owner, lead, sprint and dates", buttons: "Create backlog, Close", kinds: ADMINS },
-  { name: "Edit backlog", opens: "Edit on a backlog item", asks: "The same fields as Create backlog, plus status", buttons: "Save, Close", kinds: ADMINS },
-  { name: "Plan New Sprint", opens: "Plan New Sprint on the Sprint plan page, or the S key", asks: "Name, start date and goal", buttons: "Create sprint, Close", kinds: ADMINS },
-  { name: "Close sprint", opens: "Close sprint on the running sprint", asks: "A confirmation: unfinished tasks move to the next sprint", buttons: "Confirm Close Sprint, Close", kinds: ADMINS },
-  { name: "Create POD", opens: "Create POD on Owners & sprints", asks: "A name for the group of people", buttons: "Create POD, Close", kinds: ADMINS },
-  { name: "Edit owner", opens: "Edit on an owner", asks: "Name, role and team", buttons: "Save, Close", kinds: ADMINS },
-  { name: "Search tasks", opens: "You press / on a page with a search box", asks: "Words from a task's title or code", buttons: "Close", kinds: ADMINS },
-  { name: "Import from Excel", opens: "Upload Excel on Bulk upload, or the U key", asks: "An Excel file shaped like the template", buttons: "Import, Close", kinds: ADMINS },
-  { name: "Confirm upload", opens: "Upload on Bulk upload", asks: "A check of how many rows will be saved", buttons: "Confirm, Close", kinds: ADMINS },
+  { name: "Task details", opens: "You click a task in a list or board, or press Ctrl F on an opened task", asks: "Status, dates and, for a Lead, the people. A reason is asked for Blocked or On hold", buttons: "Save changes, Close (×)", kinds: ALL },
+  { name: "Work entry details", opens: "You open an entry on Your Logged Work", asks: "Nothing: it is for reading", buttons: "Close (×)", kinds: ALL },
+  { name: "Keyboard shortcuts", opens: "You press ? or use the keyboard button at the top of the sidebar", asks: "Nothing: it lists the keys for your role", buttons: "Close (×)", kinds: ALL },
+  { name: "Create backlog", opens: "Create backlog, or the B key", asks: "Title, type, priority, owner, lead, sprint and dates", buttons: "Create backlog, Close (×)", kinds: ADMINS },
+  { name: "Edit backlog", opens: "Edit on a backlog item", asks: "The same fields as Create backlog, plus status", buttons: "Save, Close (×)", kinds: ADMINS },
+  { name: "Plan New Sprint", opens: "Plan New Sprint on the Sprint plan page, or the S key", asks: "Name, start date and goal", buttons: "Create sprint, Close (×)", kinds: ADMINS },
+  { name: "Close sprint", opens: "Close sprint on the running sprint", asks: "A confirmation: unfinished tasks move to the next sprint", buttons: "Confirm Close Sprint, Close (×)", kinds: ADMINS },
+  { name: "Create POD", opens: "Create POD on Owners", asks: "A name for the group of people", buttons: "Create POD, Close (×)", kinds: ADMINS },
+  { name: "Edit owner", opens: "Edit on an owner", asks: "Name, role and team", buttons: "Save, Close (×)", kinds: ADMINS },
+  { name: "Search tasks", opens: "You press / on a page with a search box", asks: "Words from a task's title or code", buttons: "Close (×)", kinds: ADMINS },
+  { name: "Import from Excel", opens: "Upload Excel on Bulk upload, or the U key", asks: "An Excel file shaped like the template", buttons: "Import, Close (×)", kinds: ADMINS },
+  { name: "Confirm upload", opens: "Upload on Bulk upload", asks: "A check of how many rows will be saved", buttons: "Confirm, Close (×)", kinds: ADMINS },
 ];
 
 export type Problem = { text: string; why: string; todo: string; level: "error" | "warning"; kinds: readonly Kind[] };
@@ -79,12 +79,12 @@ export const PAGE_INFO: Record<string, { what: string; does: string[] }> = {
   "/all-items": { what: "Every backlog item with its type, priority, status and owner.", does: ["Search and filter", "Create and edit items", "Hide an item without deleting it"] },
   "/sprint-plan": { what: "Plan the sprints and order their tasks.", does: ["Start and close a sprint", "Drag tasks between sprints and the Backlog", "Download a sprint as Excel"] },
   "/completed": { what: "Tasks that are done.", does: ["Browse finished work", "Open any task's details"] },
-  "/owners-sprints": { what: "The people tasks belong to, their groups (PODs) and the sprints.", does: ["Add and edit owners", "Create PODs", "Set up sprints"] },
+  "/owners-sprints": { what: "The people tasks belong to and their groups (PODs). Sprints are planned on Sprint plan.", does: ["Add and edit owners", "Create PODs", "Hide a POD you do not use"] },
   "/my-sprint": { what: "Log the hours you worked.", does: ["Pick the sprint and tasks", "Add your leave", "See your hours against the plan"] },
   "/my-sprint/logged": { what: "Everything you have logged.", does: ["Correct or remove an entry", "Filter by sprint"] },
   "/my-sprint/team": { what: "Everyone's logged hours (Admins).", does: ["See who logged what", "Spot gaps early"] },
   "/my-task": { what: "The tasks you do, lead or can pick up.", does: ["List or board view", "Move a task's status", "Give a reason for Blocked or On hold"] },
-  "/users": { what: "The people who can sign in (Admins).", does: ["Add a team member", "Filter by team, role or access", "Super Admin: edit, disable or delete"] },
+  "/users": { what: "Team Members: the people who can sign in (Admins).", does: ["Add a team member", "Filter by team, role or access", "Super Admin: edit, disable or delete"] },
   "/bulk-upload": { what: "Add many items, owners or members at once (Admins).", does: ["Type rows or upload Excel", "Download the template", "See which rows failed and why"] },
   "/settings": { what: "Your account.", does: ["Change your name", "Change your password", "Choose Light, Dark or System"] },
   "/guide": { what: "This guide.", does: ["Follow the workflow step by step", "Look up a window, a message or a page"] },
@@ -116,7 +116,7 @@ export const MARKS: Record<string, Mark[]> = {
   sprint: [
     { text: "Tabs: the running sprint, sprints to plan, and closed ones." },
     { text: "Close sprint: finishes the sprint. Unfinished tasks move to the next one." },
-    { text: "Download Excel: the sprint's summary, tasks and activity." },
+    { text: "Download Excel: a Sprint Report sheet (task, lead, status, planned date, business deadline, sprint range), then the summary, every task field and the activity." },
     { text: "Tasks in the sprint: drag a row to reorder it, or onto the Backlog to take it out." },
   ],
   work: [

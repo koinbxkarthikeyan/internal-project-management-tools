@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@/styles/globals.css";
 
@@ -30,6 +30,9 @@ const geistMono = localFont({
   display: "swap",
   fallback: ["ui-monospace", "monospace"],
 });
+
+// viewport-fit=cover lets the layout extend under a phone's notch; the safe-area padding in globals.css keeps content clear of it.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: "Backlog Tracker",
