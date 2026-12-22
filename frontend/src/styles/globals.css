@@ -1,0 +1,1001 @@
+@import "tailwindcss";
+/* Build folders of the test runs (.next-e2e and the like) hold compiled copies of the class names; Tailwind must not read them (a half-written file there broke the CSS build). */
+@source not "../../.next-*";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme tokens. Light is the default; `.dark` on <html> switches to dark. */
+:root {
+  --background: #f4f6fa;
+  --foreground: #111827;
+  --surface: #ffffff;
+  --border: #dde2ec;
+  --muted: #5a6478;
+  --hover: #edf0f6;
+  --row-hover: color-mix(in srgb, var(--muted) 20%, transparent); /* the grey a table row takes on hover (20% of the muted text colour) */
+  --accent: #3a54d4; /* logo blue, a little deeper for text and controls (6.2:1 on white) */
+  --accent-foreground: #ffffff;
+  --accent-soft: #eaeefb; /* 5.3:1 with the accent text on it */
+  /* Form feedback: errors and the "this field is valid" state. */
+  --danger: #dc2626;
+  --danger-text: #b91c1c;
+  --success: #059669;
+  /* Hours against the expectation (text colours, each readable on its theme): more than expected, fewer than expected, over the sprint's total. */
+  --tone-above: #047857;
+  --tone-below: #b45309;
+  --tone-over: #b91c1c;
+  /* The one colour of the primary buttons' hover effect: grey (a mid grey on the light theme, a lighter one on dark, both keeping the white label readable). */
+  --btn-fx: #6b7280;
+  /* Brand gradient (primary buttons, card borders on the sign-in screens). */
+  --brand-from: #3447c9;
+  --brand-to: #0ea5d9;
+  --brand-border-gradient: linear-gradient(135deg, #0ea5d9, #3a54d4, #1e2a8a, #3a54d4, #0ea5d9); /* the sign-in card border; */
+  --shadow-card: 0 10px 30px -12px rgb(17 24 39 / 0.16);
+  /* Elevation by role, so every floating layer reads the same: tooltips, menus and dropdowns, modals and side panels. */
+  --elev-tip: 0 4px 12px -4px rgb(20 30 70 / 0.2), 0 1px 3px rgb(20 30 70 / 0.08);
+  --elev-menu: 0 14px 30px -10px rgb(20 30 70 / 0.24), 0 2px 6px -2px rgb(20 30 70 / 0.1);
+  --elev-modal: 0 28px 64px -18px rgb(20 30 70 / 0.38), 0 4px 12px -4px rgb(20 30 70 / 0.12);
+  /* Scrollbars: transparent track and corner; the thumb is a neutral grey from the theme's muted colour, a little stronger on hover. */
+  --scrollbar-thumb: color-mix(in srgb, var(--muted) 75%, transparent); /* solid thumb for browsers that can't draw an outline (Firefox) */
+  --scrollbar-thumb-fill: color-mix(in srgb, var(--muted) 35%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 60%, transparent);
+  /* Makes native controls (date/time pickers, select lists, scrollbars) follow the theme. */
+  color-scheme: light;
+}
+
+.dark {
+  --background: #111827;
+  --foreground: #e8ecf4;
+  --surface: #1a2234;
+  --border: #2a3650;
+  --muted: #9aa6bd;
+  --hover: #222c42;
+  --accent: #00c5f6; /* logo cyan */
+  --accent-foreground: #061024;
+  --accent-soft: #15304c;
+  --danger: #ef4444;
+  --danger-text: #fecaca;
+  --success: #34d399;
+  --tone-above: #34d399;
+  --tone-below: #fbbf24;
+  --tone-over: #f87171;
+  --btn-fx: #9ca3af;
+  --brand-from: #3447d8;
+  --brand-to: #00a8dc;
+  --shadow-card: 0 14px 34px -14px rgb(0 0 0 / 0.55);
+  --elev-tip: 0 4px 12px -4px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.3);
+  --elev-menu: 0 16px 34px -10px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.35);
+  --elev-modal: 0 30px 70px -18px rgb(0 0 0 / 0.7), 0 4px 12px -4px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+/* Tailwind's own `transition-*` and `animate-*` utilities follow the same standards. */
+@theme {
+  /* One corner-radius scale for the whole app: controls 8px (lg), cards and inputs 10px (xl), panels, menus and modals 12px (2xl); pills are fully round. */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  /* A compact, professional type scale like Jira and ClickUp: labels and badges 11.5px, body and table text 13px, page text 14px. */
+  --text-xs: 0.71875rem;
+  --text-xs--line-height: 1.0625rem;
+  --text-sm: 0.78125rem;
+  --text-sm--line-height: 1.15rem;
+  --text-base: 0.8125rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.4rem;
+  --text-xl: 1.125rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.3125rem;
+  --text-2xl--line-height: 1.75rem;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+  --animate-spin: spin 800ms linear infinite;
+  --animate-pulse: pulse 1500ms linear infinite;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-hover: var(--hover);
+  --color-row-hover: var(--row-hover);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-tone-above: var(--tone-above);
+  --color-tone-below: var(--tone-below);
+  --color-tone-over: var(--tone-over);
+  --shadow-tip: var(--elev-tip);
+  --shadow-menu: var(--elev-menu);
+  --shadow-modal: var(--elev-modal);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-sora), var(--font-plex-sans);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plex-sans);
+  /* Body text 13px, as in Jira and ClickUp (the browser default would be 16px). */
+  font-size: 0.8125rem;
+  line-height: 1.2rem;
+}
+
+/* Headings of cards, panels, sections and windows use the display font (page titles and the greeting set it themselves); body text stays IBM Plex Sans. */
+:where(main, dialog, .card) :is(h2, h3) { font-family: var(--font-display); }
+/* Buttons use it too (browsers do not pass the page font on to buttons, so it is set here). Text boxes keep IBM Plex Sans. */
+:where(button, .btn, [role="button"]) { font-family: var(--font-display); }
+
+/* ------------------------------------------------------------------ */
+/* Motion system: the timing standards, as tokens (see the table in    */
+/* docs or the task that defined them); components use these, not own  */
+/* numbers.                                                            */
+/* Entry animations use `backwards` fill so no lingering transform      */
+/* (which would break fixed-position menus inside animated parents).   */
+/* ------------------------------------------------------------------ */
+:root {
+  --motion-fast: 120ms; /* button press */
+  --motion-standard: 150ms; /* hover, focus, icon, link, checkbox / radio / toggle, tooltip */
+  --motion-medium: 200ms; /* tabs and selected states, cards, toasts, modals, page content */
+  --motion-expand: 220ms; /* accordion / expand and collapse */
+  --motion-progress: 300ms; /* progress bar value change; the longest standard interaction */
+
+  --ease-standard: ease-in-out;
+  --ease-out: ease-out;
+
+  --button-hover-duration: var(--motion-standard); /* 150ms: button and link hover and focus */
+  --tab-transition-duration: 180ms; /* tabs and selection changes */
+  --input-transition-duration: var(--motion-standard);
+  --menu-transition-duration: 180ms; /* dropdowns and menus open / close; also a modal's backdrop */
+  --modal-transition-duration: var(--motion-medium);
+  --card-transition-duration: var(--motion-medium);
+}
+
+/* A page being left fades and lifts away for a moment before the next one arrives (see PageTransitions). */
+#main { transition: padding-left 200ms ease-in-out, opacity 140ms ease-in, transform 140ms ease-in; }
+#main[data-leaving] { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes row-out {
+  from { opacity: 1; max-height: 14rem; }
+  to { opacity: 0; max-height: 0; padding-block: 0; transform: translateX(16px); }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes menu-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+}
+@keyframes drawer-out {
+  to { transform: translateX(100%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+/* Toasts sit at the top right of the screen (under the header bar on a phone) and drop into place. */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+}
+@keyframes indicator-in {
+  from { transform: scaleY(0); opacity: 0; }
+}
+
+@keyframes tab-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+/* Icon buttons answer a hover (or keyboard focus) with a small motion and a colour of their own, like the bell, the keyboard and the theme button: the icon turns, tilts or slides, and takes
+   the colour that goes with what it does. They are found by what they are called (their accessible name), so any such button in the app has it. */
+button[aria-label^="Close"] > svg,
+button[aria-label^="Send"] > svg,
+button[aria-label^="Attach"] > svg,
+button[aria-label^="Download"] > svg,
+button[aria-label^="Delete"] > svg,
+button[aria-label^="Remove"] > svg,
+button[aria-label^="Edit"] > svg {
+  transition: transform 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+button[aria-label^="Close"]:is(:hover, :focus-visible) > svg { transform: rotate(90deg); color: #dc2626; }
+button[aria-label^="Send"]:not(:disabled):is(:hover, :focus-visible) > svg { transform: translate(1.5px, -1.5px); }
+button[aria-label^="Attach"]:is(:hover, :focus-visible) > svg { transform: rotate(-15deg); color: #0d9488; }
+button[aria-label^="Download"]:is(:hover, :focus-visible) > svg { transform: translateY(1.5px); color: #059669; }
+button[aria-label^="Delete"]:is(:hover, :focus-visible) > svg,
+button[aria-label^="Remove"]:is(:hover, :focus-visible) > svg { transform: rotate(-8deg); color: #dc2626; }
+button[aria-label^="Edit"]:is(:hover, :focus-visible) > svg { transform: rotate(-8deg); color: #2563eb; }
+
+/* The + of a create button turns a quarter while its button (or link) is hovered or has keyboard focus. */
+.plus-spin { transition: transform 200ms var(--ease-out); }
+:is(button, a):is(:hover, :focus-visible) .plus-spin { transform: rotate(90deg); }
+
+/* The notification bell swings from its top like a ringing bell while the pointer is over its button (or it has keyboard focus). */
+@keyframes bell-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(9deg); }
+  40% { transform: rotate(-7deg); }
+  60% { transform: rotate(4deg); }
+  80% { transform: rotate(-2deg); }
+}
+.bell-shake { transform-origin: 50% 12%; }
+/* A new notification: the bell rings twice by itself. */
+.bell-ringing { animation: bell-shake 550ms ease-in-out 2; }
+button:hover > .bell-shake, button:focus-visible > .bell-shake { animation: bell-shake 550ms ease-in-out; }
+/* The theme button's icon shakes (a short wiggle) while the pointer is over it or it has keyboard focus. */
+@keyframes theme-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(12deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(5deg); }
+}
+button:is(:hover, :focus-visible) > .theme-shake { animation: theme-shake 450ms ease-in-out; }
+/* The keyboard button taps its keys (a quick press, twice) while the pointer is over it, as the bell rings. */
+@keyframes key-tap {
+  0%, 40%, 100% { transform: translateY(0); }
+  15%, 55% { transform: translateY(1px); }
+}
+button:hover > .key-tap, button:focus-visible > .key-tap { animation: key-tap 450ms ease-in-out; }
+.anim-tab-in { animation: tab-in var(--tab-transition-duration) var(--ease-out) backwards; }
+.anim-page-in { animation: page-in var(--motion-medium) var(--ease-standard) backwards; }
+.anim-fade-up {
+  animation: fade-up var(--card-transition-duration) var(--ease-standard) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.anim-row-in {
+  animation: row-in var(--motion-medium) var(--ease-standard) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+.anim-row-out {
+  overflow: hidden;
+  pointer-events: none;
+  animation: row-out var(--motion-expand) var(--ease-standard) forwards;
+}
+/* An expanded section (a closed sprint's tasks) fades and drops in over the expand duration; opacity and transform only, so nothing reflows while it plays. */
+.anim-expand { animation: modal-in var(--motion-expand) var(--ease-standard) backwards; }
+.anim-menu-in { animation: menu-in var(--menu-transition-duration) var(--ease-standard) backwards; }
+.anim-menu-out { animation: menu-out var(--menu-transition-duration) var(--ease-standard) forwards; }
+.anim-toast-in { animation: toast-in var(--motion-medium) var(--ease-out) backwards; }
+.anim-toast-out { animation: toast-out var(--motion-medium) var(--ease-out) forwards; }
+.anim-grow-x { transform-origin: left; animation: grow-x var(--motion-progress) var(--ease-standard) backwards; }
+.anim-indicator { transform-origin: center; animation: indicator-in var(--motion-medium) var(--ease-standard) backwards; }
+
+/* Side panel (native <dialog>) */
+.drawer { animation: drawer-in var(--modal-transition-duration) var(--ease-standard) backwards; }
+.drawer::backdrop { animation: fade-in var(--menu-transition-duration) var(--ease-standard) backwards; }
+.drawer[data-closing] { animation: drawer-out var(--modal-transition-duration) var(--ease-standard) forwards; }
+.drawer[data-closing]::backdrop { animation: fade-out var(--menu-transition-duration) var(--ease-standard) forwards; }
+/* A form that opens without a field in focus rests its focus on the dialog itself: no ring around the whole form. */
+dialog:focus { outline: none; }
+/* Behind every form, dialog and side panel the page is blurred as well as dimmed. */
+dialog::backdrop { backdrop-filter: blur(4px); }
+/* The selection panel of a Team Member / Owner field opened beside its form: it slides in from the side; the form stays visible and sharp behind it. */
+dialog.nested-panel::backdrop { backdrop-filter: none; }
+dialog.nested-panel.nested-center[open] { animation: modal-in var(--modal-transition-duration) var(--ease-standard) backwards; }
+
+dialog.nested-panel[data-closing] { animation: fade-out var(--menu-transition-duration) var(--ease-standard) forwards; }
+/* A small form (centred card): it fades out like the other small dialogs instead of sliding. */
+.compact-modal[data-closing] { animation: fade-out var(--menu-transition-duration) var(--ease-standard) forwards; }
+.compact-modal[data-closing]::backdrop { animation: fade-out var(--menu-transition-duration) var(--ease-standard) forwards; }
+/* Other dialogs (the password notice, the task history modal): a short rise and fade, with the backdrop fading in on its own. */
+dialog:not(.drawer)[open] { animation: modal-in var(--modal-transition-duration) var(--ease-standard) backwards; }
+dialog:not(.drawer)[open]::backdrop { animation: fade-in var(--menu-transition-duration) var(--ease-standard) backwards; }
+
+/* Shared interactive feedback */
+@layer base {
+  /* A button with an icon beside its name: the two sit together in the middle, on one line (a utility class on the button, like justify-between, still wins). */
+  :is(button, a[role="button"]):has(> svg):not([role="tab"], [role="menuitem"], [role="option"]) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+  }
+  button:not(:disabled),
+  a {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: var(--button-hover-duration);
+    transition-timing-function: var(--ease-out);
+  }
+  input, select, textarea {
+    transition: border-color var(--input-transition-duration) var(--ease-out), background-color var(--input-transition-duration) var(--ease-out);
+  }
+}
+
+/* Theme switch: no element transitions while the colours change, so the whole page flips in one frame
+   (ThemeToggle adds this class for a moment). */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scrollbars: the page scrollbar is 6px wide; every internal one     */
+/* (sidebar, tables, cards, side panels, lists) is a thinner 4px.      */
+/* Transparent track; the thumb is a neutral grey that firms up on hover. */
+/* ------------------------------------------------------------------ */
+*::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+/* The page scrollbar: Chrome takes it from <body> while <html> has no overflow of its own, so both are listed. */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  background-clip: padding-box; /* the transparent border keeps the thumb slim and off the edge */
+  border-radius: 9999px;
+  background-color: var(--scrollbar-thumb-fill);
+  transition: background-color 180ms var(--ease-out);
+}
+/* Hover (or dragging): the same grey, a little stronger. */
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *::-webkit-scrollbar-thumb { transition: none; }
+}
+
+/* Browsers without the WebKit scrollbar pseudo-elements (Firefox) get the standard thin scrollbar in the same colours. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  html {
+    scrollbar-width: auto;
+  }
+}
+
+/* A required field that was left empty (marked by the form check) gets a red border until it is filled in. */
+input[data-missing],
+select[data-missing],
+textarea[data-missing] {
+  border-color: var(--danger) !important;
+}
+
+/* Primary action: a solid brand colour (the gradient and the glow below belong to the sign-in card only). Hover lays a 20% grey over it; pressed darkens it a little. Dimmed (not recoloured) while disabled. */
+.btn-brand {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: 0.5rem;
+}
+.btn-brand:hover:not(:disabled) { box-shadow: inset 0 0 0 999px rgba(128, 128, 128, 0.2); }
+.btn-brand:active:not(:disabled) { filter: brightness(0.92); }
+.btn-brand:disabled { opacity: 0.55; cursor: not-allowed; }
+/* The primary button looks and behaves the same wherever it is built (some are hand-sized, not `.btn`): semibold label and the shared focus ring. */
+.btn-brand { font-weight: 600; }
+.btn-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.auth-card .btn-brand {
+  background-image: linear-gradient(90deg, var(--brand-from), var(--brand-to));
+  color: #fff;
+  box-shadow: 0 8px 20px -10px var(--brand-from);
+}
+.auth-card .btn-brand:hover:not(:disabled) { box-shadow: 0 8px 20px -10px var(--brand-from); filter: brightness(1.08); }
+
+/* The shared button set. `btn` is the shape (height, padding, type, focus ring, disabled, transitions); one variant sets the colours: `btn-brand` (primary, above), `btn-secondary`,
+   `btn-outline`, `btn-text`, `btn-success`, `btn-warning`, `btn-danger`; `btn-sm` is the compact size. `aria-busy="true"` shows a small spinner before the label while a request runs. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  height: 2.25rem; padding-inline: 0.875rem; border: 1px solid transparent; border-radius: 0.5rem;
+  font-size: 0.8125rem; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: background-color var(--default-transition-duration) var(--default-transition-timing-function), border-color var(--default-transition-duration) var(--default-transition-timing-function), color var(--default-transition-duration) var(--default-transition-timing-function), opacity var(--default-transition-duration) var(--default-transition-timing-function);
+}
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Every Close button: on hover it tints red, its X turns a quarter and a press shrinks it a little. */
+.btn-close { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease; }
+.btn-close svg { transition: transform 220ms ease; }
+.btn-close:hover { border-color: rgba(239, 68, 68, 0.4); background-color: rgba(239, 68, 68, 0.1); color: #dc2626; }
+.dark .btn-close:hover { color: #fca5a5; }
+.btn-close:hover svg { transform: rotate(90deg); }
+.btn-close:active { transform: scale(0.96); }
+@media (prefers-reduced-motion: reduce) { .btn-close, .btn-close svg { transition: none; } .btn-close:hover svg, .btn-close:active { transform: none; } }
+.btn-sm { height: 2rem; padding-inline: 0.75rem; font-size: 0.75rem; }
+.btn-secondary { background: var(--surface); border-color: var(--border); color: var(--foreground); }
+.btn-secondary:hover:not(:disabled) { background: var(--hover); }
+.btn-outline { background: transparent; border-color: var(--accent); color: var(--accent); }
+.btn-outline:hover:not(:disabled) { background: var(--accent-soft); }
+.btn-text { background: transparent; color: var(--accent); }
+.btn-text:hover:not(:disabled) { background: var(--hover); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-warning { background: #d97706; color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-success:hover:not(:disabled), .btn-warning:hover:not(:disabled), .btn-danger:hover:not(:disabled) { filter: brightness(0.94); }
+.btn-success:active:not(:disabled), .btn-warning:active:not(:disabled), .btn-danger:active:not(:disabled) { filter: brightness(0.88); }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn[aria-busy="true"]::before { content: ""; width: 0.875rem; height: 0.875rem; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin 800ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::before { animation: none; } }
+
+/* Sign-in loading state: the button's gradient flows slowly sideways (1.4s) and the label's three dots rise one after another (1.2s). The label fades in over 160ms. */
+@keyframes btn-flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+@keyframes dot-wave { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+@keyframes label-in { from { opacity: 0; } to { opacity: 1; } }
+.auth-card .btn-brand.btn-loading {
+  background-image: linear-gradient(90deg, var(--brand-from), var(--brand-to), var(--brand-from));
+  background-size: 200% 100%;
+  animation: btn-flow 1.4s linear infinite;
+}
+.auth-card .btn-brand.btn-loading:disabled { opacity: 0.9; cursor: progress; }
+.anim-label-in { animation: label-in 160ms var(--ease-standard) backwards; }
+.loading-dots > span { width: 4px; height: 4px; border-radius: 9999px; background: currentColor; animation: dot-wave 1.2s ease-in-out infinite; }
+.loading-dots > span:nth-child(2) { animation-delay: 0.15s; }
+.loading-dots > span:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-card .btn-brand.btn-loading { animation: none; }
+  .loading-dots > span { animation: none; opacity: 0.7; }
+  .anim-label-in { animation: none; }
+}
+
+/* Hover effect of every primary button: two blurred grey circles (::before and ::after) rest half out of opposite corners and, on hover
+   or keyboard focus, glide in under the label, grow, and glow. They sit below the text, are clipped to the button and ignore the
+   pointer, so size, shape and clicks are unchanged. Touch screens (no hover) only get the resting look; reduced motion skips the glide. */
+.btn-brand { position: relative; isolation: isolate; overflow: hidden; }
+/* How strong the grey circles get on hover (0.5 on most buttons; softer, 0.3, on the sign-in card's Next and Sign in). */
+.auth-card .btn-brand { --btn-fx-hover: 0.3; }
+.btn-brand::before,
+.btn-brand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background-color: var(--btn-fx);
+  box-shadow: 0 0 1.25rem 0.25rem var(--btn-fx);
+  filter: blur(0.9rem);
+  opacity: 0.22;
+  pointer-events: none;
+  transition: top 650ms var(--ease-out), right 650ms var(--ease-out), bottom 650ms var(--ease-out), left 650ms var(--ease-out),
+    transform 650ms var(--ease-out), opacity 650ms var(--ease-out), filter 650ms var(--ease-out); /* the brand button's grey-circle hover effect: the one deliberate exception to the 300ms limit */
+}
+/* The grey-circle glow is part of the sign-in card's gradient buttons only. */
+.btn-brand::before,
+.btn-brand::after { display: none; }
+.auth-card .btn-brand::before,
+.auth-card .btn-brand::after { display: block; }
+.btn-brand::before { top: -1.75rem; right: -1.25rem; }
+.btn-brand::after { bottom: -1.75rem; left: -1.25rem; }
+.btn-brand:focus-visible:not(:disabled)::before,
+.btn-brand:focus-visible:not(:disabled)::after { opacity: var(--btn-fx-hover, 0.5); transform: scale(1.35); filter: blur(1.1rem); }
+.btn-brand:focus-visible:not(:disabled)::before { top: 12%; right: 52%; }
+.btn-brand:focus-visible:not(:disabled)::after { bottom: 12%; left: 52%; }
+@media (hover: hover) {
+  .btn-brand:hover:not(:disabled)::before,
+  .btn-brand:hover:not(:disabled)::after { opacity: var(--btn-fx-hover, 0.5); transform: scale(1.35); filter: blur(1.1rem); }
+  .btn-brand:hover:not(:disabled)::before { top: 12%; right: 52%; }
+  .btn-brand:hover:not(:disabled)::after { bottom: 12%; left: 52%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-brand::before,
+  .btn-brand::after { transition: none !important; }
+}
+
+/* Sign-in card: a 2px gradient border (the wrapper) around a filled body, lifted off the page by a soft brand-tinted shadow. */
+.auth-card {
+  background: var(--brand-border-gradient);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 24px 60px -24px color-mix(in srgb, var(--brand-from) 45%, transparent);
+  transition: box-shadow var(--motion-medium) var(--ease-standard);
+}
+.auth-card:hover,
+.auth-card:focus-within {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 30px 70px -22px color-mix(in srgb, var(--brand-to) 55%, transparent);
+}
+.auth-card-body { background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 94%, var(--background))); }
+/* A short brand-gradient bar under the card title ties the card to the logo. */
+.auth-title::after {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 3px;
+  margin-top: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--brand-from), var(--brand-to));
+}
+
+/* Sign-in background marks: brightest at 56% / 56%, fading out by 72%, as on the admin sign-in. They drift very slowly. */
+.auth-bg-shape {
+  -webkit-mask-image: radial-gradient(circle at 56% 56%, #000, transparent 72%);
+  mask-image: radial-gradient(circle at 56% 56%, #000, transparent 72%);
+}
+.auth-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-to) 14%, transparent), transparent 65%);
+}
+@keyframes auth-drift { 50% { translate: 0 14px; } }
+.auth-drift { animation: auth-drift 14s ease-in-out infinite; }
+.auth-drift-alt { animation-duration: 18s; animation-direction: reverse; }
+/* Each sign-in step (email, password, code, access denied) fades in as it replaces the last. */
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+.anim-step-in { animation: step-in var(--motion-medium) var(--ease-standard) backwards; }
+
+/* ------------------------------------------------------------------ */
+/* Form fields: rounded, soft fill, brand-coloured hover and focus.     */
+/* ------------------------------------------------------------------ */
+.field {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: color-mix(in srgb, var(--surface) 70%, var(--background));
+  transition: border-color var(--input-transition-duration) var(--ease-out), box-shadow var(--input-transition-duration) var(--ease-out), background-color var(--input-transition-duration) var(--ease-out);
+}
+.field:hover:not(:disabled):not([readonly]) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.field:focus,
+.field:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.field:disabled,
+.field[readonly] {
+  background-color: var(--hover);
+  cursor: not-allowed;
+}
+/* A field with a problem: red border and a soft red fill, as on the reference sign-in. */
+.field[aria-invalid="true"],
+.field.border-red-500 {
+  border-color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+.field[aria-invalid="true"]:focus,
+.field.border-red-500:focus {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+/* A field whose complete value passed its check (sign-in email and password): the success colour, only ever when it isn't invalid. */
+.field[data-valid="true"]:not([aria-invalid="true"]),
+.field[data-valid="true"]:not([aria-invalid="true"]):hover:not(:disabled):not([readonly]),
+.field[data-valid="true"]:not([aria-invalid="true"]):focus {
+  border-color: var(--success);
+}
+.field[data-valid="true"]:not([aria-invalid="true"]) {
+  background-color: color-mix(in srgb, var(--success) 7%, var(--surface));
+}
+.field[data-valid="true"]:not([aria-invalid="true"]):focus {
+  box-shadow: 0 0 0 1px var(--success);
+}
+
+/* The one error message under a field, as on the reference: a rounded red-bordered box with an alert icon. */
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 70%, transparent);
+  border-radius: 0.875rem;
+  background-color: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger-text);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.field-error > svg { flex-shrink: 0; }
+/* The "is required" line built into every required Field: hidden until the form check marks its control. */
+.field-required-msg { display: none; }
+label:has([data-missing]) > .field-required-msg { display: flex; }
+
+/* A popover that is not open stays hidden even when a utility class (flex, block...) sets its display. */
+[popover]:not(:popover-open) { display: none; }
+
+/* Page placeholders wait 150ms before appearing, so a quick load never flashes them. */
+.skeleton-delay { animation: fade-in var(--motion-medium) var(--ease-standard) 150ms backwards; }
+
+/* Tables and lists: show at least 10 rows, and as many more as fit the screen height, then scroll inside the container (never the page), with the header kept in view. The container is as tall as its rows
+   when there are fewer; each table sets --row-h to its own row height (and --head-h if its header differs) so "10 rows" stays right. */
+.table-scroll {
+  /* Positioned, so the rows' hidden screen-reader text (position: absolute) is contained and clipped here instead of stretching the page below the table. */
+  position: relative;
+  overflow: auto;
+  max-height: max(calc(var(--row-h, 3rem) * 10 + var(--head-h, 2.6rem)), var(--fit-h, calc(100dvh - 11rem)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared interaction polish for buttons (the animation system above   */
+/* already covers pages, menus, drawers and toasts).                   */
+/* ------------------------------------------------------------------ */
+/* Neutral buttons (the ones that already change their background on hover) all share one smooth grey wash. Primary (brand) buttons, selected tabs and
+   switches don't carry a hover background class, so they are left alone. */
+button[class*="hover:bg-hover"]:not(:disabled):hover {
+  background-color: rgba(128, 128, 128, 0.2); /* eased by the shared button transition above (150ms ease-out, 100ms while pressed) */
+}
+/* Fallbacks that never override a component's own rules (zero specificity): a visible keyboard focus ring and a clear disabled cursor. */
+:where(button, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:where(input:not([class*="border"], .field), select:not([class*="border"], .field), textarea:not([class*="border"], .field)):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Text boxes that have a border of their own (borderless ones sit in a wrapper that shows the focus) get one focus look everywhere, the same as .field: an accent border and one thin line (never an outline on top of a border, which showed as a double ring). */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])[class*="border"], select[class*="border"], textarea[class*="border"]):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+:where(button):disabled {
+  cursor: not-allowed;
+}
+/* One disabled look for every control: the same dimming and no hover reaction (this sheet is outside Tailwind's layers, so it also settles the 50/55/60% each component used to pick). */
+:where(button, select, input, textarea):disabled { opacity: 0.55; }
+/* Every enabled button eases the same properties (Tailwind's transition-colors alone leaves out the press), and sinks a little in 100ms while pressed; it
+   comes back in the hover duration. Unlayered, so it wins over the utility classes the buttons carry. */
+button:not(:disabled) {
+  transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+}
+/* Pressed: a slightly stronger background, no scaling. */
+button:not(:disabled):active {
+  transition-duration: var(--motion-fast);
+}
+button[class*="hover:bg-hover"]:not(:disabled):active {
+  background-color: rgba(128, 128, 128, 0.3);
+}
+
+/* Tabs and selected states change in 180ms; toggles, checkboxes and radios in 150ms (ease-in-out). */
+[role="tab"] {
+  transition-duration: var(--tab-transition-duration);
+  transition-timing-function: var(--ease-standard);
+}
+[role="switch"],
+input[type="checkbox"],
+input[type="radio"] {
+  transition-duration: var(--motion-standard);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* Reduced motion: no press scaling either (the colour changes stay, so every state is still visible). Last, so it wins over the press rule above. */
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active { transform: none; }
+}
+
+/* Collapsed desktop sidebar: an icon rail. Labels, the descriptive card text and the theme button go; every icon and link stays. Below `lg` the sidebar is a drawer and none of this applies. */
+.sb-mini { display: none; }
+@media (min-width: 1024px) {
+  .sb-rail { transition: transform 200ms ease-in-out, width 200ms ease-in-out; }
+  .sb-main { transition: padding-left 200ms ease-in-out; }
+  html[data-sidebar="collapsed"] .sb-rail { width: 4.5rem; }
+  html[data-sidebar="collapsed"] .sb-main { padding-left: 6.5rem; }
+  html[data-sb-anim] .sb-rail { white-space: nowrap; }
+  html[data-sb-anim] .sb-rail .sb-pad, html[data-sb-anim] .sb-rail .sb-head { overflow-x: hidden; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-label { display: none; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-full { display: none; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-mini { display: inline-flex; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-pad { padding-left: 0.5rem; padding-right: 0.5rem; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-head { flex-direction: column; gap: 0.75rem; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  html[data-sidebar="collapsed"] .sb-rail .sb-head button[aria-haspopup] { border-color: transparent; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-controls { flex-direction: column; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-theme { display: none; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-item { justify-content: center; gap: 0; padding-left: 0; padding-right: 0; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-card { border-color: transparent; background: transparent; padding: 0; }
+  /* Without their headings the sections would run together, so each keeps its own mark: the "What are you working on?" card stays a bordered card, and a hairline starts the Backlog and Workspace groups. */
+  html[data-sidebar="collapsed"] .sb-rail .sb-section { padding: 0.25rem; }
+  html[data-sidebar="collapsed"] .sb-rail .sb-group { border-top: 1px solid var(--border); padding-top: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-rail, .sb-main { transition: none; }
+}
+
+/* The account menu is open: the sidebar's menu area is lightly blurred and dimmed; everything else stays sharp. */
+.sb-menu-area { transition: filter 150ms ease-out, opacity 150ms ease-out; }
+html[data-account-menu="open"] .sb-menu-area { filter: blur(2px); opacity: 0.9; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sb-menu-area { transition: none; }
+}
+
+/* Responsive tables: a table with class `rt` inside a `.rt-box` becomes a list of cards when the box is narrow (measured on the box, not the screen), laid out exactly like
+   a row of the All Items list: the title on the left and the actions on the right, a hairline, then one label / value line per column, rows divided by hairlines.
+   The cell marked `data-primary` is the title and the one marked `data-actions` holds the actions; every other cell becomes a label / value line, the label
+   coming from the cell's `data-label`. The cells themselves (badges, avatars, buttons, handlers) are the ones the table shows, so nothing is rebuilt.
+   The header row stays in the page for screen readers only. */
+.rt-box { container-type: inline-size; }
+/* The names of tasks, Subtasks and Tickets in lists: a softer shade than body text, so a long list is not a wall of near-black. */
+.title-tone { color: color-mix(in srgb, var(--foreground) 78%, var(--muted)); font-family: var(--font-plex-sans); font-weight: 500; letter-spacing: 0; }
+.title-tone:hover { color: var(--accent); }
+/* Table headings of every list: small, quiet capitals. */
+table.rt > thead th { font-size: 0.71875rem; font-weight: 600; letter-spacing: 0.04em; }
+/* The list density of the app (as ClickUp's lists): compact rows about 2.4rem tall with 12px text (the Subtask and Ticket list rows: 11px titles, 10px codes), and a short quiet heading row. Only while the table is a table (wider than the card layout below). */
+@container (min-width: 56.0625rem) {
+  table.rt > tbody > tr > :is(td, th) { padding-block: 0.375rem; font-size: 0.71875rem; line-height: 1.35; }
+  table.rt > thead th { padding-block: 0.5rem; color: var(--muted); }
+}
+/* Shown only while the box is narrow (its table is a list of cards): controls the hidden header would have offered, such as "Sort by". */
+.rt-box .rt-only { display: none; }
+@container (max-width: 56rem) {
+  .rt-box .rt-only { display: flex; }
+  .rt-box .table-scroll { max-height: none; overflow: visible; }
+  table.rt, table.rt > tbody { display: block; width: auto; min-width: 0; }
+  table.rt > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  table.rt > tbody > tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; row-gap: 0.375rem;
+    padding: 0.75rem 1rem; border: 0; border-bottom: 1px solid var(--border);
+  }
+  table.rt > tbody > tr:last-child { border-bottom: 0; }
+  table.rt > tbody > tr > :is(td, th) {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; grid-column: 1 / -1;
+    padding: 0; max-width: none; text-align: right; white-space: normal; border: 0; font-size: 0.875rem;
+  }
+  table.rt > tbody > tr > :is(td, th)::before {
+    content: attr(data-label); flex: none; color: var(--muted); font-size: 0.75rem; font-weight: 400; text-align: left;
+  }
+  table.rt > tbody > tr > [data-primary] {
+    display: block; grid-column: 1; grid-row: 1; text-align: left; font-weight: 500;
+    overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+  }
+  table.rt > tbody > tr > [data-actions] { grid-column: 2; grid-row: 1; justify-content: flex-end; align-self: start; }
+  table.rt > tbody > tr > [data-primary]::before, table.rt > tbody > tr > [data-actions]::before { content: none; }
+  table.rt > tbody > tr > [data-primary] + :is(td, th):not([data-actions]) { border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.125rem; }
+}
+
+/* A task card with unread notifications flashes: a soft accent glow pulses over the card (a layer on top, so the card's own priority tint stays what it is underneath). With reduced motion it keeps a faint steady glow instead. */
+@keyframes card-flash {
+  50% { opacity: 0.16; }
+}
+.card-flash { position: relative; }
+.card-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--flash, var(--accent));
+  opacity: 0;
+  pointer-events: none;
+  animation: card-flash 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-flash::after { animation: none; opacity: 0.07; }
+}
+/* The same flash on a list row with unread notifications: the glow pulses over each cell (the row's own priority tint stays underneath). */
+@keyframes row-flash {
+  50% { background-color: color-mix(in oklab, var(--flash, var(--accent)) 16%, transparent); }
+}
+.row-flash > td { animation: row-flash 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .row-flash > td { animation: none; background-color: color-mix(in oklab, var(--flash, var(--accent)) 7%, transparent); }
+}
+/* Unread-notification strip: the track holds the list twice and slides left by half its width, so it loops without a jump. Hover or focus pauses it. */
+.ticker-track { animation: ticker-slide linear infinite; }
+.ticker-mask:hover .ticker-track,
+.ticker-mask:focus-within .ticker-track { animation-play-state: paused; }
+@keyframes ticker-slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-mask { overflow-x: auto; }
+  .ticker-track { animation: none !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Short windows: a modal adjusts to the height it is given, so its    */
+/* fields and buttons are all in view without scrolling where that     */
+/* can be done. Three steps, by window height; the last resort is the  */
+/* form's own scroll (header and buttons stay fixed).                  */
+/* ------------------------------------------------------------------ */
+@media (max-height: 760px) {
+  dialog.compact-modal form > header, dialog.drawer form > header { padding-block: 0.5rem; }
+  dialog.compact-modal form > footer, dialog.drawer form > footer { padding-block: 0.5rem; }
+  dialog.compact-modal [data-drawer-body], dialog.drawer [data-drawer-body] { padding-block: 0.75rem; gap: 0.625rem; }
+  dialog.compact-modal input.field, dialog.compact-modal select.field,
+  dialog.drawer input.field, dialog.drawer select.field { height: 2.25rem; }
+  /* Long text boxes stay a few lines; they can still be pulled taller. */
+  dialog.compact-modal textarea.field, dialog.drawer textarea.field { height: 4.25rem; min-height: 0; }
+  /* The groups of a large form: tighter, and without their one-line help. */
+  dialog.compact-modal section[aria-label], dialog.drawer section[aria-label] { padding: 0.625rem 0.75rem; gap: 0.5rem; }
+  dialog.compact-modal section[aria-label] > header p, dialog.drawer section[aria-label] > header p { display: none; }
+}
+@media (max-height: 560px) {
+  dialog.compact-modal form > header, dialog.drawer form > header { padding-block: 0.375rem; }
+  dialog.compact-modal form > footer, dialog.drawer form > footer { padding-block: 0.375rem; }
+  dialog.compact-modal [data-drawer-body], dialog.drawer [data-drawer-body] { padding-block: 0.5rem; gap: 0.375rem; }
+  dialog.compact-modal input.field, dialog.compact-modal select.field,
+  dialog.drawer input.field, dialog.drawer select.field { height: 2rem; }
+  dialog.compact-modal textarea.field, dialog.drawer textarea.field { height: 3.25rem; }
+}
+/* A wide but short window (a laptop with the dev tools open, a phone on its side): a form marked `columnsWhenShort` gets wider and puts its fields in two columns,
+   the long text box beside the short fields. */
+@media (min-width: 760px) and (max-height: 640px) {
+  dialog.compact-modal.short-form { width: min(56rem, calc(100vw - 2rem)); }
+  dialog.compact-modal.short-form [data-drawer-body] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "summary desc" "title desc" "meta desc" "note note";
+    align-content: start;
+    gap: 0.5rem 1rem;
+  }
+  dialog.compact-modal.short-form .tf-summary { grid-area: summary; }
+  dialog.compact-modal.short-form .tf-title { grid-area: title; }
+  dialog.compact-modal.short-form .tf-desc { grid-area: desc; }
+  dialog.compact-modal.short-form .tf-meta { grid-area: meta; }
+  dialog.compact-modal.short-form .tf-note { grid-area: note; }
+}
+
+/* Short desktop windows (a laptop, or a window with the dev tools open): the sidebar tightens so more of its menus are in view without scrolling. Its menu groups lose their helper line (the Backlog tracker summary stays, on one
+   line), and the menu rows and cards get less padding. Below 640px wide the sidebar is a slide-over with its own scroll. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  html:not([data-sidebar="collapsed"]) .sb-rail .sb-pad.overflow-y-auto { gap: 0.75rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  html:not([data-sidebar="collapsed"]) .sb-rail .sb-item { padding-block: 0.375rem; }
+  html:not([data-sidebar="collapsed"]) .sb-rail .sb-card { padding: 0.5rem 0.75rem; }
+  /* The helper line of a menu group goes; the Backlog tracker summary stays, on one line. */
+  html:not([data-sidebar="collapsed"]) .sb-rail p.leading-relaxed { display: none; }
+  html:not([data-sidebar="collapsed"]) .sb-rail .sb-card p.leading-relaxed { display: block; margin-top: 0.125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (min-width: 1024px) and (max-height: 640px) {
+  html:not([data-sidebar="collapsed"]) .sb-rail .sb-item { padding-block: 0.25rem; }
+  html:not([data-sidebar="collapsed"]) .sb-rail .sb-head { padding-top: 0.5rem; padding-bottom: 0.25rem; }
+}
+
+/* "Name is typing…": three dots that rise and fall one after another. */
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dots i { display: block; width: 4px; height: 4px; border-radius: 9999px; background: currentColor; animation: typing-dot 1.1s ease-in-out infinite; }
+.typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+/* The first name in the page greeting: a strong gradient in light, a bright one in dark. */
+.greeting-name { background-image: linear-gradient(90deg, #1d4ed8, #6d28d9); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+.dark .greeting-name { background-image: linear-gradient(90deg, #60a5fa, #c4b5fd); }
+
+/* Touch screens: no double-tap-zoom delay on controls, and form fields at 16px so iOS Safari does not zoom the page when one is focused. */
+/* A fixed root size: every rem in the app (text, spacing, widths) is measured from 16px, so a browser set to a larger "font size" or minimum size can no longer make one browser look bigger than another. */
+html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, summary, [role="button"], [role="tab"] { touch-action: manipulation; }
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+}
+
+/* The standard small confirmation / notice dialog (a native <dialog>): 28rem wide (never wider than the screen minus 1rem a side), centred across and a little above the middle,
+   as tall as its content up to 90% of the screen height, a 12px card with the modal elevation over a dark backdrop. Padding is set where it is used (`p-5`, or `p-0` when the
+   dialog lays out its own sections). Larger forms use BacklogDrawer. */
+.modal-confirm {
+  position: fixed; inset-inline: 0; top: 0; bottom: 10dvh; margin: auto;
+  height: fit-content; max-height: calc(90dvh - 2rem); width: min(28rem, calc(100vw - 2rem));
+  border-radius: var(--radius-2xl); border: 1px solid var(--border); background: var(--surface); color: var(--foreground);
+  box-shadow: var(--elev-modal);
+}
+.modal-confirm::backdrop { background: rgb(0 0 0 / 0.6); }
+
+/* Cards: the standard panel (12px radius, hairline border, surface fill) and the inset one used inside a panel (10px, a faint background fill). Padding is set where they are used
+   (`p-4` / `p-5` for panels, `p-3` inset). In the components layer so a utility on the element (a different border or fill) still wins. */
+@layer components {
+  .card { border-radius: var(--radius-2xl); border: 1px solid var(--border); background-color: var(--surface); }
+  .card-inset { border-radius: var(--radius-xl); border: 1px solid var(--border); background-color: color-mix(in srgb, var(--background) 60%, transparent); }
+}
+
+/* While a card is carried by a finger (see TouchDrag): no text selection, no callout, and a lifted card's copy never takes the finger's events. */
+.touch-dragging, .touch-dragging * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[draggable="true"] { -webkit-touch-callout: none; }
+
+/* Touch screens (a finger, not a mouse): no double-tap zoom or tap flash, fields at 16px so iPhones do not zoom in when one is focused, buttons and links big enough to hit (40px), and no
+   hover-only movement left "stuck" after a tap. */
+@media (pointer: coarse) {
+  html { -webkit-tap-highlight-color: transparent; }
+  :where(a, button, summary, label, select, input, textarea, [role="button"], [role="tab"], [role="menuitem"], [role="option"]) { touch-action: manipulation; }
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) { font-size: max(16px, 1em); }
+  :where(button, [role="button"], [role="tab"], [role="menuitem"], summary):not(.btn-inline) { min-height: 40px; }
+  :where(button, [role="button"]):not(:has(> :not(svg))):not([aria-label^="Close"], [role="switch"], [role="checkbox"], .btn-inline) { min-width: 40px; }
+  :where(input[type="checkbox"], input[type="radio"]) { min-width: 20px; min-height: 20px; }
+  :where(button, .btn, [role="button"]):active:not(:disabled) { transform: scale(0.97); transition: transform 80ms; }
+  button:hover > .bell-shake, button:hover > .key-tap, button:is(:hover) > .theme-shake { animation: none; }
+}
+
+/* "Hand to QA": the outlined, tinted style of "Send back to developer", in the Ready for QA cyan. */
+.btn-handoff {
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  border: 1px solid rgb(6 182 212 / 0.5);
+  background: rgb(6 182 212 / 0.06);
+  color: #0e7490;
+  transition: background-color 150ms ease;
+}
+.btn-handoff:hover:not(:disabled) { background: rgb(6 182 212 / 0.14); }
+.dark .btn-handoff { color: #67e8f9; }
+
+/* The empty conversation: a gradient chat icon that floats gently (still when motion is reduced). */
+@keyframes chat-empty-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.chat-empty-icon {
+  background: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  /* Two soft rings of the brand colour around the icon, so it reads clearly on a light page too. */
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--brand-to) 12%, transparent), 0 0 0 16px color-mix(in srgb, var(--brand-from) 6%, transparent), 0 8px 20px color-mix(in srgb, var(--brand-from) 30%, transparent);
+  animation: chat-empty-float 3.6s ease-in-out infinite;
+}
+/* The title in the brand gradient on the light theme (the dark one keeps its plain light text). */
+.chat-empty-title { background: linear-gradient(90deg, var(--brand-from), var(--brand-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dark .chat-empty-title { background: none; color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) {
+  .chat-empty-icon { animation: none; }
+}
+
+/* The message box: when it opens, the brand gradient runs once from left to right along its border, over the placeholder and over the tool icons, then everything settles back to normal. */
+@keyframes chat-composer-sweep {
+  from { background-position: 100% 0; opacity: 1; }
+  80% { opacity: 1; }
+  to { background-position: 0 0; opacity: 0; }
+}
+@keyframes chat-composer-tint {
+  0%, 100% { color: inherit; }
+  35% { color: var(--brand-from); }
+  65% { color: var(--brand-to); }
+}
+.chat-composer {
+  border: 1px solid var(--border);
+  background: var(--background);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+/* The border: a gradient ring (only the 1px edge shows). */
+.chat-composer::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0 15%, var(--brand-from) 35%, var(--brand-to) 55%, transparent 80% 100%);
+  background-size: 250% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: chat-composer-sweep 2.2s ease-in-out 1 both;
+}
+/* The placeholder and the tool icons take the colours in turn, left to right. */
+/* (A placeholder cannot be animated itself, so its colour follows a number that its box animates.) */
+@property --chat-ph-mix { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@keyframes chat-composer-ph {
+  0%, 100% { --chat-ph-mix: 0%; }
+  40% { --chat-ph-mix: 100%; }
+}
+.chat-composer textarea { animation: chat-composer-ph 1.8s ease-in-out 1; }
+.chat-composer textarea::placeholder { color: color-mix(in srgb, var(--brand-to) var(--chat-ph-mix), var(--muted)); }
+.chat-composer [class*="group/tool"] svg { animation: chat-composer-tint 1.4s ease-in-out 1 backwards; }
+.chat-composer [class*="group/tool"]:nth-of-type(2) svg { animation-delay: 0.12s; }
+.chat-composer [class*="group/tool"]:nth-of-type(3) svg { animation-delay: 0.24s; }
+.chat-composer [class*="group/tool"]:nth-of-type(4) svg { animation-delay: 0.36s; }
+.chat-composer [class*="group/tool"]:nth-of-type(5) svg { animation-delay: 0.48s; }
+.chat-composer [class*="group/tool"]:nth-of-type(6) svg { animation-delay: 0.6s; }
+.chat-composer [class*="group/tool"]:nth-of-type(n + 7) svg { animation-delay: 0.72s; }
+.chat-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .chat-composer::after { animation: none; opacity: 0; }
+  .chat-composer textarea, .chat-composer [class*="group/tool"] svg { animation: none; }
+}

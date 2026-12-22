@@ -1,0 +1,148 @@
+"use client";
+
+import HeaderCreate from "@/components/ui/HeaderCreate";
+import { useState } from "react";
+import PageHeader from "@/components/layout/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
+import FilterBar, { FilterPill, FilterSegments } from "@/components/ui/FilterBar";
+import { PersonIcon } from "@/components/ui/PersonLabel";
+import ActionsMenu from "@/components/ui/ActionsMenu";
+import { EditIcon } from "@/components/ui/icons";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import BacklogSearch from "./BacklogSearch";
+import CreateOwnerDrawer from "./CreateOwnerDrawer";
+import EditOwnerDrawer from "./EditOwnerDrawer";
+import { useBacklog } from "../context/BacklogContext";
+import { describeOwner } from "../ownerGroups";
+import { recentSprints } from "@/features/work/utils";
+import { sprintLabel } from "@/constants/backlog-options";
+
+export default function OwnersSprintsPage() {
+  const { items, owners, ownerRecords, sprints, sprintNames: allSprintNames } = useBacklog();
+  const { isAdmin } = useAuth();
+  const [adding, setAdding] = useState(false);
+  const [editingOwner, setEditingOwner] = useState<string | null>(null);
+  // Search (name, role, team) and filters (team, role); they only narrow what is listed.
+  const [filters, setFilters] = useState({ query: "", team: "", role: "" });
+  // Which sprints the table covers: the running sprint (the default), the two most recent closed sprints before it, or all of them.
+  const [scope, setScope] = useState<"active" | "previous" | "all">("active");
+  const dated = (list: readonly { name: string; id: string; start?: string; end?: string; status?: string }[]) =>
+    list.flatMap((s) => (s.name !== "Unplanned" && s.start && s.end ? [{ ...s, start: s.start, end: s.end }] : []));
+  const sprintNames =
+    scope === "all"
+      ? allSprintNames
+      : scope === "active"
+        ? sprints.filter((s) => s.name !== "Unplanned" && s.status === "Active").map((s) => s.name)
+        : recentSprints(dated(sprints.filter((s) => s.status === "Closed")))
+            .slice(-2)
+            .map((s) => s.name);
+  const recordOf = (name: string) => ownerRecords.find((o) => o.name === name);
+  const q = filters.query.trim().toLowerCase();
+  const shownOwners = owners.filter((name) => {
+    const r = recordOf(name);
+    return (
+      (!q || [name, r?.role ?? "", r?.team ?? ""].some((v) => v.toLowerCase().includes(q))) &&
+      (!filters.team || r?.team === filters.team) &&
+      (!filters.role || r?.role === filters.role)
+    );
+  });
+  const teamChoices = [...new Set(ownerRecords.map((o) => o.team).filter((t): t is string => !!t))].sort((a, b) => a.localeCompare(b));
+  const roleChoices = [...new Set(ownerRecords.map((o) => o.role).filter((t): t is string => !!t))].sort((a, b) => a.localeCompare(b));
+  // One owner's tasks in one sprint, or (no sprint given) in every sprint the table covers.
+  const count = (owner: string, sprint?: string) => items.filter((i) => i.owner === owner && (sprint ? i.sprint === sprint : sprintNames.includes(i.sprint))).length;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Owners"
+        description={`How work is spread across ${owners.length} owners and ${allSprintNames.length} sprints.`}
+        // Owners are their own records, separate from users; only Admins manage them.
+        actions={
+          isAdmin ? (
+            <HeaderCreate label="Create Owner" keyHint="O" onClick={() => setAdding(true)} />
+          ) : undefined
+        }
+      />
+      <FilterBar
+        count={{ shown: shownOwners.length, total: owners.length }}
+        search={<BacklogSearch value={filters.query} onChange={(query) => setFilters({ ...filters, query })} placeholder="Search name, role or team…" ariaLabel="Search owners" />}
+        activeCount={Object.values(filters).filter(Boolean).length}
+        onClear={() => setFilters({ query: "", team: "", role: "" })}
+      >
+        <FilterSegments
+          label="Sprints shown"
+          value={scope}
+          onChange={setScope}
+          options={[{ value: "active", label: "Active sprint" }, { value: "previous", label: "Previous 2" }, { value: "all", label: "All" }]}
+        />
+        <FilterPill label="Team" value={filters.team} onChange={(team) => setFilters({ ...filters, team })} options={teamChoices} />
+        <FilterPill label="Role" value={filters.role} onChange={(role) => setFilters({ ...filters, role })} options={roleChoices} />
+      </FilterBar>
+
+      <section className="overflow-hidden card">
+        {/* About 10 rows are visible; the rest scroll inside, with the header kept in view. */}
+        <div className="rt-box"><div className="table-scroll" style={{ "--row-h": "3.3rem" } as React.CSSProperties}>
+        <table className="rt w-full min-w-[40rem] text-sm">
+          <caption className="sr-only">Number of items per owner and sprint</caption>
+          <thead className="sticky top-0 z-10 bg-surface">
+            <tr className="border-b border-border bg-background/60 text-[11.5px] font-medium uppercase tracking-wide text-muted">
+              <th scope="col" className="px-4 py-2.5 text-left">Owner</th>
+              {sprintNames.map((s) => (
+                <th key={s} scope="col" className="px-4 py-2.5 text-center">{sprintLabel(s)}</th>
+              ))}
+              <th scope="col" className="px-4 py-2.5 text-center">Total</th>
+              {isAdmin && <th scope="col" className="px-4 py-2.5 text-right">Actions</th>}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {shownOwners.map((owner) => (
+              <tr key={owner} className="transition-colors duration-150 hover:bg-row-hover">
+                <th scope="row" data-primary className="px-4 py-2 text-left font-medium">
+                  <span className="flex items-center gap-2">
+                    <PersonIcon kind="owner" size={28} />
+                    <span className="flex min-w-0 flex-col">
+                      {owner}
+                      {describeOwner(ownerRecords.find((o) => o.name === owner)) && (
+                        <span className="truncate text-xs font-normal text-muted">
+                          {describeOwner(ownerRecords.find((o) => o.name === owner))}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </th>
+                {sprintNames.map((s) => (
+                  <td key={s} data-label={sprintLabel(s)} className="px-4 py-2 text-center tabular-nums text-muted">
+                    {count(owner, s) || "–"}
+                  </td>
+                ))}
+                <td data-label="Total" className="px-4 py-2 text-center font-medium tabular-nums">{count(owner)}</td>
+                {isAdmin && (
+                  <td data-actions className="px-4 py-2">
+                    {owner !== "Unassigned" && (
+                      <div className="flex justify-end text-muted">
+                        <ActionsMenu
+                          label={`Actions for ${owner}`}
+                          actions={[
+                            { key: "edit", label: "Edit", icon: <EditIcon />, onSelect: () => setEditingOwner(owner) },
+                          ]}
+                        />
+                      </div>
+                    )}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+</div>
+        {owners.length > 0 && shownOwners.length === 0 && <EmptyState compact title="No matching owners" description="Try changing your search or filters." />}
+        {owners.every((o) => o === "Unassigned") && (
+          <EmptyState compact title="No owners yet" description="Use Create Owner to add the first owner." />
+        )}
+      </section>
+      {adding && <CreateOwnerDrawer showRole={false} onClose={() => setAdding(false)} />}
+      {editingOwner && <EditOwnerDrawer key={editingOwner} owner={editingOwner} onClose={() => setEditingOwner(null)} />}
+    </div>
+  );
+}
